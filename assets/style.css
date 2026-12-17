@@ -1,6 +1,6 @@
 :root {
-  --bg: #ffffff;
-  --bg-soft: #f4f6fa;
+  --bg: #f8fafc;
+  --bg-soft: #eef2f7;
   --card: #ffffff;
   --text: #1e293b;
   --text-muted: #64748b;
@@ -43,7 +43,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.55;
-  padding-bottom: 84px;
+  padding-bottom: 88px;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -65,7 +65,7 @@ a {
 .header-inner {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 14px 16px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -126,7 +126,7 @@ a {
   color: var(--text);
   border-radius: 10px;
   padding: 8px 12px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -240,13 +240,13 @@ a {
 }
 
 .hero h1 {
-  font-size: 1.75rem;
+  font-size: 1.7rem;
   line-height: 1.25;
   margin-bottom: 10px;
 }
 
 .hero p {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.92);
   max-width: 640px;
   margin-bottom: 18px;
 }
@@ -284,7 +284,7 @@ a {
 
 /* Flash Sale Timer */
 .flash-banner {
-  background: var(--bg-soft);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 16px 18px;
@@ -294,6 +294,7 @@ a {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
+  box-shadow: var(--shadow);
 }
 
 .timer-boxes {
@@ -566,11 +567,39 @@ th {
   color: var(--primary);
 }
 
+/* QRIS Box */
+.qris-box {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  margin: 12px 0;
+}
+
+.qris-box img {
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  margin: 10px auto;
+  display: block;
+}
+
+.qris-amount {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #3b5998;
+  margin: 6px 0;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.58);
   display: none;
   align-items: center;
   justify-content: center;
@@ -589,12 +618,12 @@ th {
   padding: 20px;
   width: 100%;
   max-width: 460px;
-  max-height: 90vh;
+  max-height: 92vh;
   overflow-y: auto;
   box-shadow: var(--shadow);
 }
 
-/* Bottom Nav (Mobile) */
+/* Bottom Nav (Mobile) with crisp SVG Icons */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -604,8 +633,9 @@ th {
   background: var(--card);
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding: 6px 4px 10px;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px 6px 10px;
+  gap: 4px;
 }
 
 .bottom-nav a {
@@ -613,12 +643,23 @@ th {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-muted);
   padding: 6px 2px;
   border-radius: 10px;
+  transition: 0.15s;
+}
+
+.bottom-nav a svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .bottom-nav a.active {
@@ -656,6 +697,16 @@ th {
   margin-top: 8px;
   color: var(--text-muted);
   font-size: 0.9rem;
+}
+
+.notice-box {
+  background: var(--bg-soft);
+  border-left: 4px solid var(--primary);
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text);
+  margin: 10px 0;
 }
 
 @media (min-width: 768px) {

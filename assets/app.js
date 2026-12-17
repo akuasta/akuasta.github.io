@@ -1,20 +1,30 @@
-/* Asthapedia Store Engine - Gratis (localStorage + JSON + Opsional Cloudflare Worker) */
+/* Asthapedia Store Engine v2 — QRIS-Only (Static -> Dynamic DANA Bisnis) + Database Gratis */
 const ASTHA_CONFIG = {
   storeName: "Asthapedia",
   waNumber: "6281234567890",
   discordUrl: "https://discord.com",
   telegramUrl: "https://t.me",
-  // Isi URL Cloudflare Worker kamu di sini jika sudah deploy worker/supplier-worker.js
+
+  // === QRIS STATIS DANA BISNIS ===
+  // Tempel string QRIS statis DANA Bisnis kamu (yang diawali 000201...) di sini.
+  // Bisa juga diatur langsung dari admin.html -> Tab Pengaturan QRIS & DB.
+  staticQrisString: "",
+  uniqueCodeMin: 0,
+  uniqueCodeMax: 25,
+
+  // === OPSIONAL: CLOUDFLARE WORKER (API SUPPLIER) ===
   supplierWorkerUrl: ""
 };
 
 const STORAGE_KEYS = {
-  products: "astha_products_v1",
-  orders: "astha_orders_v1",
-  expenses: "astha_expenses_v1",
-  accounts: "astha_accounts_v1",
-  reviews: "astha_reviews_v1",
-  theme: "astha_theme_v1"
+  products: "astha_products_v2",
+  orders: "astha_orders_v2",
+  expenses: "astha_expenses_v2",
+  accounts: "astha_accounts_v2",
+  reviews: "astha_reviews_v2",
+  theme: "astha_theme_v2",
+  settings: "astha_settings_v2",
+  adminPin: "astha_admin_pin_v2"
 };
 
 const DEFAULT_PRODUCTS = [
@@ -112,7 +122,9 @@ const DEFAULT_ORDERS = [
     productId: "PRD-101",
     productName: "Netflix Premium 1 Bulan (Sharing)",
     cost: 18000,
-    price: 25000,
+    basePrice: 25000,
+    uniqueCode: 12,
+    price: 25012,
     paymentMethod: "QRIS",
     status: "Selesai",
     warrantyDays: 30,
@@ -141,6 +153,18 @@ function readJSON(key, fallback) {
 
 function writeJSON(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
+}
+
+function getSettings() {
+  return readJSON(STORAGE_KEYS.settings, {
+    staticQrisString: ASTHA_CONFIG.staticQrisString,
+    uniqueCodeMax: ASTHA_CONFIG.uniqueCodeMax,
+    supplierWorkerUrl: ASTHA_CONFIG.supplierWorkerUrl
+  });
+}
+
+function saveSettings(obj) {
+  writeJSON(STORAGE_KEYS.settings, obj);
 }
 
 function getProducts() {
@@ -211,7 +235,7 @@ function showToast(msg) {
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => {
     el.style.display = "none";
-  }, 2400);
+  }, 2600);
 }
 
 function applySavedTheme() {
@@ -241,6 +265,46 @@ function generateInvoice() {
   const day = String(d.getDate()).padStart(2, "0");
   const rand = Math.floor(100 + Math.random() * 900);
   return `AST-${y}${m}${day}-${rand}`;
+}
+
+/* ====== KONVERSI QRIS STATIS -> QRIS DINAMIS (CRC16 CCITT-FALSE) ====== */
+function qrisCRC16(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      if ((crc & 0x8000) !== 0) {
+        crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+      } else {
+        crc = (crc << 1) & 0xFFFF;
+      }
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+function convertStaticToDynamicQRIS(staticQris, amount) {
+  if (!staticQris || !staticQris.startsWith("000201")) return "";
+  let clean = staticQris.trim();
+  // Buang tag CRC lama (6304XXXX)
+  const crcIdx = clean.lastIndexOf("6304");
+  if (crcIdx !== -1) clean = clean.slice(0, crcIdx);
+  // Ubah POI Method 010211 (statis) -> 010212 (dinamis)
+  clean = clean.replace("010211", "010212");
+
+  const nominalStr = String(Math.round(Number(amount || 0)));
+  const tag54 = "54" + String(nominalStr.length).padStart(2, "0") + nominalStr;
+
+  const marker = "5802ID";
+  const mIdx = clean.indexOf(marker);
+  if (mIdx === -1) return "";
+
+  const payload = clean.slice(0, mIdx) + tag54 + clean.slice(mIdx) + "6304";
+  return payload + qrisCRC16(payload);
+}
+
+function getQrisImageUrl(qrisPayload) {
+  return "https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data=" + encodeURIComponent(qrisPayload);
 }
 
 function attach3DTilt() {
@@ -282,14 +346,15 @@ function initFlashTimer() {
   setInterval(tick, 1000);
 }
 
+/* ====== ORDER & QRIS MODAL ====== */
 function openOrderModal(productId) {
-  const products = getProducts();
-  const p = products.find(x => x.id === productId);
+  const p = getProducts().find(x => x.id === productId);
   if (!p) return;
-
-  let modal = document.getElementById("order-modal");
+  const modal = document.getElementById("order-modal");
   if (!modal) return;
 
+  document.getElementById("om-form-view").style.display = "block";
+  document.getElementById("om-qris-view").style.display = "none";
   document.getElementById("om-product-id").value = p.id;
   document.getElementById("om-product-name").textContent = p.name;
   document.getElementById("om-product-price").textContent = formatRp(p.price);
@@ -306,16 +371,20 @@ function submitOrder(event) {
   const productId = document.getElementById("om-product-id").value;
   const customer = document.getElementById("om-customer").value.trim();
   const contact = document.getElementById("om-contact").value.trim();
-  const paymentMethod = document.getElementById("om-payment").value;
 
   const products = getProducts();
   const p = products.find(x => x.id === productId);
   if (!p || !customer || !contact) {
-    showToast("Lengkapi data pesanan terlebih dahulu.");
+    showToast("Lengkapi nama & kontak terlebih dahulu.");
     return;
   }
 
+  const settings = getSettings();
+  const maxCode = Number(settings.uniqueCodeMax || 25);
+  const uniqueCode = Math.floor(Math.random() * (maxCode + 1)); // 0..25
+  const totalAmount = Number(p.price || 0) + uniqueCode;
   const invoice = generateInvoice();
+
   const orders = getOrders();
   orders.unshift({
     invoice,
@@ -324,8 +393,10 @@ function submitOrder(event) {
     productId: p.id,
     productName: p.name,
     cost: Number(p.cost || 0),
-    price: Number(p.price || 0),
-    paymentMethod,
+    basePrice: Number(p.price || 0),
+    uniqueCode,
+    price: totalAmount,
+    paymentMethod: "QRIS",
     status: "Menunggu Pembayaran",
     warrantyDays: Number(p.warrantyDays || 30),
     createdAt: new Date().toISOString()
@@ -337,9 +408,33 @@ function submitOrder(event) {
     saveProducts(products);
   }
 
-  closeOrderModal();
-  event.target.reset();
-  alert(`Pesanan berhasil dibuat!\n\nNomor Invoice: ${invoice}\nProduk: ${p.name}\nTotal: ${formatRp(p.price)}\nMetode: ${paymentMethod}\n\nSimpan nomor invoice untuk cek status & garansi di halaman Cek Pesanan.`);
+  // Tampilkan view QRIS di dalam modal
+  document.getElementById("om-form-view").style.display = "none";
+  document.getElementById("om-qris-view").style.display = "block";
+  document.getElementById("qris-inv").textContent = invoice;
+  document.getElementById("qris-prod").textContent = p.name;
+  document.getElementById("qris-unique").textContent = "+" + uniqueCode;
+  document.getElementById("qris-total").textContent = formatRp(totalAmount);
+
+  const staticQris = (settings.staticQrisString || "").trim();
+  const qrImg = document.getElementById("qris-img");
+  const qrWarn = document.getElementById("qris-warn");
+  if (staticQris && staticQris.startsWith("000201")) {
+    const dynQris = convertStaticToDynamicQRIS(staticQris, totalAmount);
+    qrImg.src = getQrisImageUrl(dynQris);
+    qrImg.style.display = "block";
+    qrWarn.style.display = "none";
+  } else {
+    qrImg.style.display = "none";
+    qrWarn.style.display = "block";
+  }
+
+  const waBtn = document.getElementById("qris-wa-btn");
+  if (waBtn) {
+    const msg = encodeURIComponent(`Halo Asthapedia, saya sudah transfer QRIS.\nInvoice: ${invoice}\nProduk: ${p.name}\nNominal: ${formatRp(totalAmount)}`);
+    waBtn.href = `https://wa.me/${ASTHA_CONFIG.waNumber}?text=${msg}`;
+  }
+
   if (typeof window.renderCatalog === "function") window.renderCatalog();
   if (typeof window.renderHomeFeatured === "function") window.renderHomeFeatured();
 }
@@ -374,7 +469,7 @@ function renderProductCardHTML(p) {
             <span>Garansi: ${p.warrantyDays || 30} hari</span>
           </div>
           <button class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="openOrderModal('${p.id}')" ${p.stock <= 0 ? "disabled" : ""}>
-            ${p.stock > 0 ? "Pesan Sekarang" : "Stok Habis"}
+            ${p.stock > 0 ? "Beli via QRIS" : "Stok Habis"}
           </button>
         </div>
       </div>
