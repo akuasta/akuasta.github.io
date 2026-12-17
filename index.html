@@ -18,7 +18,6 @@
       <a href="katalog.html" >Katalog</a>
       <a href="cek-pesanan.html" >Cek Pesanan</a>
       <a href="member.html" >Member & FAQ</a>
-      <a href="admin.html" >Admin</a>
     </nav>
     <div class="header-actions">
       <button id="theme-toggle" class="icon-btn" type="button">Mode Malam</button>
@@ -29,8 +28,8 @@
 <main class="container">
   <section class="hero">
     <span class="hero-badge">Layanan Digital & Aplikasi Premium</span>
-    <h1>Belanja Aplikasi Premium Lebih Cepat, Rapi & Bergaransi</h1>
-    <p>Pilih produk favoritmu, buat invoice otomatis, dan cek sisa garansi langsung dari satu tempat. Terhubung ke WhatsApp, Discord, dan Telegram.</p>
+    <h1>Belanja Aplikasi Premium Cepat, Rapi & Bergaransi</h1>
+    <p>Pembayaran praktis hanya melalui <strong>QRIS Dinamis</strong> dengan nominal kode unik otomatis. Cek pesanan dan sisa garansi kapan saja.</p>
     <div class="hero-actions">
       <a href="katalog.html" class="btn btn-white">Lihat Katalog Lengkap</a>
       <a href="cek-pesanan.html" class="btn btn-glass">Cek Pesanan & Garansi</a>
@@ -54,62 +53,69 @@
     <a href="katalog.html" class="btn btn-outline btn-sm">Semua Produk</a>
   </div>
   <div id="home-products" class="grid-3"></div>
-
-  <div class="section-head" style="margin-top:32px;">
-    <h2>Keunggulan Asthapedia</h2>
-  </div>
-  <div class="grid-3">
-    <div class="card">
-      <h3>Invoice Otomatis</h3>
-      <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Setiap pesanan langsung mendapatkan nomor invoice unik dan tersimpan di panel admin.</p>
-    </div>
-    <div class="card">
-      <h3>Cek Garansi Mudah</h3>
-      <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Masukkan nomor invoice di halaman Cek Pesanan untuk melihat status dan sisa masa garansi.</p>
-    </div>
-    <div class="card">
-      <h3>Member & Loyalitas</h3>
-      <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Kumpulkan cap loyalitas di Kartu Member untuk mendapatkan potongan harga spesial.</p>
-    </div>
-  </div>
 </main>
 
 <div id="order-modal" class="modal-backdrop" onclick="if(event.target===this) closeOrderModal()">
   <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h3>Buat Pesanan</h3>
-      <button class="btn btn-outline btn-sm" type="button" onclick="closeOrderModal()">Tutup</button>
+    <div id="om-form-view">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3>Checkout QRIS</h3>
+        <button class="btn btn-outline btn-sm" type="button" onclick="closeOrderModal()">Tutup</button>
+      </div>
+      <p id="om-product-name" style="font-weight:700;"></p>
+      <p id="om-product-price" style="color:var(--primary);font-weight:800;margin-bottom:10px;"></p>
+      <div class="notice-box">Pembayaran hanya melalui <strong>QRIS</strong> (otomatis ditambahkan kode unik 0–25 IDR untuk verifikasi cepat).</div>
+      <form onsubmit="submitOrder(event)">
+        <input type="hidden" id="om-product-id">
+        <div class="form-group">
+          <label>Nama Pembeli</label>
+          <input type="text" id="om-customer" class="form-control" placeholder="Contoh: Raka" required>
+        </div>
+        <div class="form-group">
+          <label>Nomor WhatsApp / Username Telegram</label>
+          <input type="text" id="om-contact" class="form-control" placeholder="0812xxxxxxxx" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Lanjut ke Pembayaran QRIS</button>
+      </form>
     </div>
-    <p id="om-product-name" style="font-weight:700;"></p>
-    <p id="om-product-price" style="color:var(--primary);font-weight:800;margin-bottom:14px;"></p>
-    <form onsubmit="submitOrder(event)">
-      <input type="hidden" id="om-product-id">
-      <div class="form-group">
-        <label>Nama Pembeli</label>
-        <input type="text" id="om-customer" class="form-control" placeholder="Contoh: Raka" required>
+
+    <div id="om-qris-view" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3>Scan QRIS Pembayaran</h3>
+        <button class="btn btn-outline btn-sm" type="button" onclick="closeOrderModal()">Tutup</button>
       </div>
-      <div class="form-group">
-        <label>Nomor WhatsApp / Username Telegram</label>
-        <input type="text" id="om-contact" class="form-control" placeholder="0812xxxxxxxx" required>
+      <div class="qris-box">
+        <div style="font-size:0.84rem;color:#64748b;">Invoice: <strong id="qris-inv"></strong></div>
+        <div id="qris-prod" style="font-weight:700;margin-top:4px;"></div>
+        <img id="qris-img" alt="QRIS Dinamis Asthapedia" style="display:none;">
+        <div id="qris-warn" class="notice-box" style="display:none;text-align:left;color:#1e293b;">
+          QRIS statis DANA Bisnis belum diisi. Buka <strong>admin.html → Pengaturan QRIS & DB</strong> lalu tempel string QRIS statis kamu agar kode QR otomatis muncul.
+        </div>
+        <div style="font-size:0.82rem;color:#64748b;margin-top:6px;">Kode unik: <strong id="qris-unique"></strong></div>
+        <div class="qris-amount" id="qris-total">Rp0</div>
+        <div style="font-size:0.78rem;color:#64748b;">Transfer tepat sesuai nominal agar verifikasi otomatis lebih cepat.</div>
       </div>
-      <div class="form-group">
-        <label>Pilihan Pembayaran</label>
-        <select id="om-payment" class="form-control">
-          <option value="QRIS">QRIS (Semua E-Wallet & Bank)</option>
-          <option value="DANA">DANA</option>
-          <option value="Transfer Bank">Transfer Bank</option>
-        </select>
-      </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;">Konfirmasi & Buat Invoice</button>
-    </form>
+      <a id="qris-wa-btn" href="#" target="_blank" class="btn btn-primary" style="width:100%;">Konfirmasi via WhatsApp</a>
+    </div>
   </div>
 </div>
 <nav class="bottom-nav" aria-label="Navigasi Bawah">
-  <a href="index.html" class="active"><span>Beranda</span></a>
-  <a href="katalog.html" ><span>Katalog</span></a>
-  <a href="cek-pesanan.html" ><span>Cek Order</span></a>
-  <a href="member.html" ><span>Member</span></a>
-  <a href="admin.html" ><span>Admin</span></a>
+  <a href="index.html" class="active">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+    <span>Beranda</span>
+  </a>
+  <a href="katalog.html" >
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Katalog</span>
+  </a>
+  <a href="cek-pesanan.html" >
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <span>Cek Order</span>
+  </a>
+  <a href="member.html" >
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    <span>Member</span>
+  </a>
 </nav>
 <script src="assets/app.js"></script>
 <script>
