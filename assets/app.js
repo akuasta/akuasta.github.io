@@ -1,9 +1,9 @@
 /* Asthapedia Store Engine v3 — QRIS-Only (Static -> Dynamic DANA Bisnis) + Supabase Sync + Riwayat Order Pembeli */
 const ASTHA_CONFIG = {
   storeName: "Asthapedia",
-  waNumber: "6281234567890",
-  discordUrl: "https://discord.com",
-  telegramUrl: "https://t.me",
+  waNumber: "628970066628",
+  discordUrl: "discord.gg/mw7rJ5QQGf",
+  telegramUrl: "https://t.me/lustciefer",
 
   // === QRIS STATIS DANA BISNIS ===
   // Tempel string QRIS statis DANA Bisnis kamu (yang diawali 000201...) di sini.
