@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Asthapedia — Web Order & Aplikasi Premium</title>
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
     <div class="brand">
-      <button id="hamburger-menu-btn" type="button" class="menu-trigger-btn" aria-label="Buka Menu Pilihan">
+      <button id="hamburger-menu-btn" type="button" class="menu-trigger-btn" aria-label="Buka Menu Pilihan" onclick="window.toggleNavDrawer(event)">
         <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
       </button>
       <a href="index.html" class="brand-label">Asthapedia</a>
@@ -26,6 +26,24 @@
     </div>
   </div>
 </header>
+<div id="astha-drawer-backdrop" class="drawer-backdrop" onclick="window.closeNavDrawer(event)"></div>
+<aside id="astha-side-drawer" class="side-drawer" aria-label="Menu Navigasi">
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border,#e2e8f0);">
+      <strong>Menu Asthapedia</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.closeNavDrawer(event)">Tutup</button>
+    </div>
+    <nav class="drawer-links" style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+      <a href="index.html"><span>Beranda</span><span>&rarr;</span></a>
+      <a href="katalog.html"><span>Katalog Produk</span><span>&rarr;</span></a>
+      <a href="cek-pesanan.html"><span>Cek Pesanan &amp; Garansi</span><span>&rarr;</span></a>
+      <a href="member.html"><span>Member &amp; FAQ</span><span>&rarr;</span></a>
+    </nav>
+  </div>
+  <div style="font-size:0.82rem;opacity:0.75;padding-top:12px;border-top:1px solid var(--border,#e2e8f0);">
+    Asthapedia Store &bull; QRIS Dinamis
+  </div>
+</aside>
 
 <main class="container">
   <section class="hero">
@@ -119,7 +137,7 @@
     <span>Member</span>
   </a>
 </nav>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/app.js?v=5"></script>
 <script>
   function renderHomeFeatured() {
     const container = document.getElementById("home-products");
@@ -129,6 +147,33 @@
   }
   window.renderHomeFeatured = renderHomeFeatured;
   document.addEventListener("DOMContentLoaded", renderHomeFeatured);
+</script>
+<script>
+window.openNavDrawer = function(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (e && e.stopPropagation) e.stopPropagation();
+  var b = document.getElementById("astha-drawer-backdrop");
+  var d = document.getElementById("astha-side-drawer");
+  if (b) b.classList.add("open");
+  if (d) d.classList.add("open");
+  document.body.classList.add("drawer-open");
+};
+window.closeNavDrawer = function(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  var b = document.getElementById("astha-drawer-backdrop");
+  var d = document.getElementById("astha-side-drawer");
+  if (b) b.classList.remove("open");
+  if (d) d.classList.remove("open");
+  document.body.classList.remove("drawer-open");
+};
+window.toggleNavDrawer = function(e) {
+  var d = document.getElementById("astha-side-drawer");
+  if (d && d.classList.contains("open")) {
+    window.closeNavDrawer(e);
+  } else {
+    window.openNavDrawer(e);
+  }
+};
 </script>
 </body>
 </html>
