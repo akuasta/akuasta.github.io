@@ -4,15 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Member, Testimoni & FAQ — Asthapedia</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a href="index.html" class="brand">
-      <span class="brand-mark">A</span>
-      <span>Asthapedia</span>
-    </a>
+    <div class="brand">
+      <button id="hamburger-menu-btn" type="button" class="menu-trigger-btn" aria-label="Buka Menu Pilihan">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
+      <a href="index.html" class="brand-label">Asthapedia</a>
+    </div>
     <nav class="desktop-nav">
       <a href="index.html" >Beranda</a>
       <a href="katalog.html" >Katalog</a>
@@ -32,7 +34,7 @@
   <div class="grid-2">
     <div class="card">
       <h2>Kartu Member (Cap Loyalitas)</h2>
-      <div style="display:flex;gap:8px;margin-top:12px;">
+      <div class="inline-action-row">
         <input type="text" id="member-phone" class="form-control" placeholder="0812xxxxxxxx">
         <button type="button" class="btn btn-primary" onclick="checkStamps()">Cek</button>
       </div>
@@ -43,9 +45,9 @@
     <div class="card">
       <h2>Hubungi Asthapedia</h2>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
-        <a href="https://wa.me/6285142295560" target="_blank" class="btn btn-primary">Chat WhatsApp</a>
-        <a href="https://discord.gg/mw7rJ5QQGf" target="_blank" class="btn btn-outline">Gabung Server Discord</a>
-        <a href="https://t.me/asthapedia" target="_blank" class="btn btn-outline">Kanal / Bot Telegram</a>
+        <a href="https://wa.me/6281234567890" target="_blank" class="btn btn-primary">Chat WhatsApp</a>
+        <a href="https://discord.com" target="_blank" class="btn btn-outline">Gabung Server Discord</a>
+        <a href="https://t.me" target="_blank" class="btn btn-outline">Kanal / Bot Telegram</a>
       </div>
     </div>
   </div>
@@ -84,7 +86,7 @@
     <span>Member</span>
   </a>
 </nav>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=4"></script>
 <script>
   function renderStamps(count) {
     let html = "";

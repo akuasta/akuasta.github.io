@@ -4,20 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cek Pesanan & Garansi — Asthapedia</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a href="index.html" class="brand">
-      <span class="brand-mark">A</span>
-      <span>Asthapedia</span>
-    </a>
+    <div class="brand">
+      <button id="hamburger-menu-btn" type="button" class="menu-trigger-btn" aria-label="Buka Menu Pilihan">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
+      <a href="index.html" class="brand-label">Asthapedia</a>
+    </div>
     <nav class="desktop-nav">
-      <a href="index.html">Beranda</a>
-      <a href="katalog.html">Katalog</a>
+      <a href="index.html" >Beranda</a>
+      <a href="katalog.html" >Katalog</a>
       <a href="cek-pesanan.html" class="active">Cek Pesanan</a>
-      <a href="member.html">Member & FAQ</a>
+      <a href="member.html" >Member & FAQ</a>
     </nav>
     <div class="header-actions">
       <button id="theme-toggle" class="icon-btn" type="button">Mode Malam</button>
@@ -32,25 +34,19 @@
   <div class="card" style="max-width:640px;">
     <form onsubmit="searchOrder(event)" style="display:flex;gap:8px;flex-wrap:wrap;">
       <input type="text" id="cek-query" class="form-control" style="flex:1;min-width:200px;" placeholder="Masukkan nomor invoice atau WhatsApp..." required>
-      <button type="submit" id="cek-btn" class="btn btn-primary">Cek Sekarang</button>
+      <button type="submit" class="btn btn-primary">Cek Sekarang</button>
     </form>
   </div>
 
   <div id="cek-result" style="margin-top:18px;"></div>
-
-  <div class="section-head" style="margin-top:28px;">
-    <h2>Riwayat Pesanan Saya</h2>
-    <button type="button" class="btn btn-outline btn-sm" onclick="refreshMyHistory()">Segarkan Status</button>
-  </div>
-  <div id="my-orders-history"></div>
 </main>
 
 <nav class="bottom-nav" aria-label="Navigasi Bawah">
-  <a href="index.html">
+  <a href="index.html" >
     <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
     <span>Beranda</span>
   </a>
-  <a href="katalog.html">
+  <a href="katalog.html" >
     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     <span>Katalog</span>
   </a>
@@ -58,22 +54,28 @@
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <span>Cek Order</span>
   </a>
-  <a href="member.html">
+  <a href="member.html" >
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
     <span>Member</span>
   </a>
 </nav>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=4"></script>
 <script>
-  function renderOrderCard(o) {
-    const safeInv = String(o.invoice || "").replace(/'/g, "");
-    return `
+  function searchOrder(e) {
+    e.preventDefault();
+    const q = document.getElementById("cek-query").value.trim().toLowerCase();
+    const matches = getOrders().filter(o =>
+      o.invoice.toLowerCase() === q || (o.contact || "").toLowerCase().includes(q)
+    );
+    const box = document.getElementById("cek-result");
+    if (!matches.length) {
+      box.innerHTML = `<div class="card" style="color:var(--text-muted);">Pesanan dengan kata kunci tersebut belum ditemukan.</div>`;
+      return;
+    }
+    box.innerHTML = matches.map(o => `
       <div class="card" style="margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong>${o.invoice}</strong>
-            <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;font-size:0.75rem;" onclick="copyText('${safeInv}', 'Nomor Invoice')">Salin</button>
-          </div>
+          <strong>${o.invoice}</strong>
           <span class="badge ${o.status === 'Selesai' ? 'badge-ok' : 'badge-wait'}">${o.status}</span>
         </div>
         <p style="margin-top:8px;"><strong>Produk:</strong> ${o.productName}</p>
@@ -81,64 +83,8 @@
         <p><strong>Total QRIS:</strong> ${formatRp(o.price)}</p>
         <p><strong>Sisa Garansi:</strong> ${remainingWarrantyDays(o)} hari</p>
       </div>
-    `;
+    `).join("");
   }
-
-  function renderMyOrderHistory() {
-    const box = document.getElementById("my-orders-history");
-    const myInvs = getMyInvoices();
-    if (!myInvs.length) {
-      box.innerHTML = `<div class="card" style="color:var(--text-muted);font-size:0.9rem;">Belum ada riwayat pesanan di perangkat ini. Setelah melakukan checkout QRIS, nomor order kamu akan muncul otomatis di sini.</div>`;
-      return;
-    }
-    const allOrders = getOrders();
-    const matched = myInvs
-      .map(inv => allOrders.find(o => o.invoice === inv))
-      .filter(Boolean);
-
-    if (!matched.length) {
-      box.innerHTML = `<div class="card" style="color:var(--text-muted);font-size:0.9rem;">Riwayat invoice tersimpan: ${myInvs.map(i => `<code>${i}</code>`).join(", ")}. Klik <strong>Segarkan Status</strong> atau cari manual di atas.</div>`;
-      return;
-    }
-    box.innerHTML = matched.map(renderOrderCard).join("");
-  }
-
-  async function refreshMyHistory() {
-    if (typeof sbFetchOrders === "function") {
-      await sbFetchOrders();
-    }
-    renderMyOrderHistory();
-    showToast("Status pesanan diperbarui.");
-  }
-
-  async function searchOrder(e) {
-    e.preventDefault();
-    const btn = document.getElementById("cek-btn");
-    const q = document.getElementById("cek-query").value.trim().toLowerCase();
-    btn.disabled = true;
-    btn.textContent = "Mencari...";
-    if (typeof sbFetchOrders === "function") {
-      await sbFetchOrders();
-    }
-    btn.disabled = false;
-    btn.textContent = "Cek Sekarang";
-
-    const matches = getOrders().filter(o =>
-      (o.invoice || "").toLowerCase() === q || (o.contact || "").toLowerCase().includes(q)
-    );
-    const box = document.getElementById("cek-result");
-    if (!matches.length) {
-      box.innerHTML = `<div class="card" style="color:var(--text-muted);">Pesanan dengan kata kunci tersebut belum ditemukan.</div>`;
-      return;
-    }
-    box.innerHTML = matches.map(renderOrderCard).join("");
-    renderMyOrderHistory();
-  }
-
-  window.renderMyOrderHistory = renderMyOrderHistory;
-  document.addEventListener("DOMContentLoaded", () => {
-    renderMyOrderHistory();
-  });
 </script>
 </body>
 </html>

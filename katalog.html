@@ -4,15 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Katalog Produk — Asthapedia</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a href="index.html" class="brand">
-      <span class="brand-mark">A</span>
-      <span>Asthapedia</span>
-    </a>
+    <div class="brand">
+      <button id="hamburger-menu-btn" type="button" class="menu-trigger-btn" aria-label="Buka Menu Pilihan">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
+      <a href="index.html" class="brand-label">Asthapedia</a>
+    </div>
     <nav class="desktop-nav">
       <a href="index.html" >Beranda</a>
       <a href="katalog.html" class="active">Katalog</a>
@@ -103,7 +105,7 @@
     <span>Member</span>
   </a>
 </nav>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=4"></script>
 <script>
   let activeCategory = "Semua";
 
