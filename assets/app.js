@@ -1,13 +1,22 @@
+/* Asthapedia Store Engine v2 — QRIS-Only (Static -> Dynamic DANA Bisnis) + Database Gratis */
 const ASTHA_CONFIG = {
   storeName: "Asthapedia",
   waNumber: "6281234567890",
   discordUrl: "https://discord.com",
   telegramUrl: "https://t.me",
+
+  // === QRIS STATIS DANA BISNIS ===
+  // Tempel string QRIS statis DANA Bisnis kamu (yang diawali 000201...) di sini.
+  // Bisa juga diatur langsung dari admin.html -> Tab Pengaturan QRIS & DB.
   staticQrisString: "",
   uniqueCodeMin: 0,
   uniqueCodeMax: 25,
+
+  // === SUPABASE DATABASE ONLINE ===
   supabaseUrl: "https://dmeskvgqmkffmbejwja.supabase.co",
   supabaseAnonKey: "",
+
+  // === OPSIONAL: CLOUDFLARE WORKER (API SUPPLIER) ===
   supplierWorkerUrl: ""
 };
 
@@ -52,6 +61,34 @@ const DEFAULT_PRODUCTS = [
     desc: "Tanpa iklan, bebas download offline, kualitas audio tinggi."
   },
   {
+    id: "PRD-103",
+    name: "Canva Pro 1 Bulan (Invite Email)",
+    category: "Desain",
+    cost: 4000,
+    price: 10000,
+    oldPrice: 15000,
+    stock: 35,
+    warrantyDays: 30,
+    flashSale: false,
+    bundle: false,
+    source: "manual",
+    desc: "Akses fitur Pro, brand kit, dan template premium."
+  },
+  {
+    id: "PRD-104",
+    name: "CapCut Pro 1 Bulan",
+    category: "Editing",
+    cost: 14000,
+    price: 22000,
+    oldPrice: 30000,
+    stock: 9,
+    warrantyDays: 25,
+    flashSale: false,
+    bundle: false,
+    source: "manual",
+    desc: "Bebas efek Pro, export tanpa watermark."
+  },
+  {
     id: "PRD-105",
     name: "Paket Bundling: Netflix + Spotify",
     category: "Bundling",
@@ -64,7 +101,44 @@ const DEFAULT_PRODUCTS = [
     bundle: true,
     source: "manual",
     desc: "Lebih hemat untuk hiburan harian 1 bulan penuh."
+  },
+  {
+    id: "PRD-106",
+    name: "YouTube Premium 1 Bulan",
+    category: "Streaming",
+    cost: 8000,
+    price: 15000,
+    oldPrice: 20000,
+    stock: 18,
+    warrantyDays: 30,
+    flashSale: false,
+    bundle: false,
+    source: "manual",
+    desc: "Bebas iklan, putar di latar belakang, termasuk YT Music."
   }
+];
+
+const DEFAULT_ORDERS = [
+  {
+    invoice: "AST-261217-001",
+    customer: "Raka",
+    contact: "081234567891",
+    productId: "PRD-101",
+    productName: "Netflix Premium 1 Bulan (Sharing)",
+    cost: 18000,
+    basePrice: 25000,
+    uniqueCode: 12,
+    price: 25012,
+    paymentMethod: "QRIS",
+    status: "Selesai",
+    warrantyDays: 30,
+    createdAt: new Date(Date.now() - 3 * 86400000).toISOString()
+  }
+];
+
+const DEFAULT_REVIEWS = [
+  { name: "Dina", product: "Canva Pro 1 Bulan", text: "Proses cepat, langsung aktif di email.", rating: 5 },
+  { name: "Fajar", product: "Netflix Premium", text: "Aman, lancar 4K, admin ramah.", rating: 5 }
 ];
 
 function formatRp(num) {
@@ -96,6 +170,10 @@ function getSettings() {
   };
 }
 
+function saveSettings(obj) {
+  writeJSON(STORAGE_KEYS.settings, obj);
+}
+
 function getProducts() {
   const data = readJSON(STORAGE_KEYS.products, null);
   if (!data || !Array.isArray(data)) {
@@ -110,11 +188,45 @@ function saveProducts(list) {
 }
 
 function getOrders() {
-  return readJSON(STORAGE_KEYS.orders, []);
+  const data = readJSON(STORAGE_KEYS.orders, null);
+  if (!data || !Array.isArray(data)) {
+    writeJSON(STORAGE_KEYS.orders, DEFAULT_ORDERS);
+    return [...DEFAULT_ORDERS];
+  }
+  return data;
 }
 
 function saveOrders(list) {
   writeJSON(STORAGE_KEYS.orders, list);
+}
+
+function getExpenses() {
+  return readJSON(STORAGE_KEYS.expenses, []);
+}
+
+function saveExpenses(list) {
+  writeJSON(STORAGE_KEYS.expenses, list);
+}
+
+function getAccounts() {
+  return readJSON(STORAGE_KEYS.accounts, []);
+}
+
+function saveAccounts(list) {
+  writeJSON(STORAGE_KEYS.accounts, list);
+}
+
+function getReviews() {
+  const data = readJSON(STORAGE_KEYS.reviews, null);
+  if (!data || !Array.isArray(data)) {
+    writeJSON(STORAGE_KEYS.reviews, DEFAULT_REVIEWS);
+    return [...DEFAULT_REVIEWS];
+  }
+  return data;
+}
+
+function saveReviews(list) {
+  writeJSON(STORAGE_KEYS.reviews, list);
 }
 
 function showToast(msg) {
@@ -147,6 +259,12 @@ function toggleTheme() {
   if (btn) btn.textContent = isDark ? "Mode Terang" : "Mode Malam";
 }
 
+function maskPhone(phone) {
+  const s = String(phone || "").replace(/\s+/g, "");
+  if (s.length <= 6) return s;
+  return s.slice(0, 4) + "****" + s.slice(-3);
+}
+
 function generateInvoice() {
   const d = new Date();
   const y = String(d.getFullYear()).slice(-2);
@@ -156,6 +274,7 @@ function generateInvoice() {
   return `AST-${y}${m}${day}-${rand}`;
 }
 
+/* ====== KONVERSI QRIS STATIS -> QRIS DINAMIS (CRC16 CCITT-FALSE) ====== */
 function qrisCRC16(str) {
   let crc = 0xFFFF;
   for (let i = 0; i < str.length; i++) {
@@ -174,8 +293,10 @@ function qrisCRC16(str) {
 function convertStaticToDynamicQRIS(staticQris, amount) {
   if (!staticQris || !staticQris.startsWith("000201")) return "";
   let clean = staticQris.trim();
+  // Buang tag CRC lama (6304XXXX)
   const crcIdx = clean.lastIndexOf("6304");
   if (crcIdx !== -1) clean = clean.slice(0, crcIdx);
+  // Ubah POI Method 010211 (statis) -> 010212 (dinamis)
   clean = clean.replace("010211", "010212");
 
   const nominalStr = String(Math.round(Number(amount || 0)));
@@ -232,6 +353,7 @@ function initFlashTimer() {
   setInterval(tick, 1000);
 }
 
+/* ====== ORDER & QRIS MODAL ====== */
 function openOrderModal(productId) {
   const p = getProducts().find(x => x.id === productId);
   if (!p) return;
@@ -266,7 +388,7 @@ function submitOrder(event) {
 
   const settings = getSettings();
   const maxCode = Number(settings.uniqueCodeMax || 25);
-  const uniqueCode = Math.floor(Math.random() * (maxCode + 1));
+  const uniqueCode = Math.floor(Math.random() * (maxCode + 1)); // 0..25
   const totalAmount = Number(p.price || 0) + uniqueCode;
   const invoice = generateInvoice();
 
@@ -295,6 +417,7 @@ function submitOrder(event) {
     sbUpsertProduct(p);
   }
 
+  // Tampilkan view QRIS di dalam modal
   document.getElementById("om-form-view").style.display = "none";
   document.getElementById("om-qris-view").style.display = "block";
   document.getElementById("qris-inv").textContent = invoice;
@@ -323,7 +446,12 @@ function submitOrder(event) {
 
   if (typeof window.renderCatalog === "function") window.renderCatalog();
   if (typeof window.renderHomeFeatured === "function") window.renderHomeFeatured();
-  if (typeof initScrollReveal === "function") initScrollReveal();
+}
+
+function remainingWarrantyDays(order) {
+  const start = new Date(order.createdAt).getTime();
+  const elapsedDays = Math.floor((Date.now() - start) / 86400000);
+  return Math.max(0, Number(order.warrantyDays || 0) - elapsedDays);
 }
 
 function renderProductCardHTML(p) {
@@ -358,6 +486,15 @@ function renderProductCardHTML(p) {
   `;
 }
 
+document.addEventListener("DOMContentLoaded", () => {
+  applySavedTheme();
+  const tBtn = document.getElementById("theme-toggle");
+  if (tBtn) tBtn.addEventListener("click", toggleTheme);
+  initFlashTimer();
+});
+
+
+/* ====== SUPABASE REST API SYNC (PRODUCTS & ORDERS) ====== */
 function getSupabaseConfig() {
   const s = getSettings();
   const url = String(s.supabaseUrl || ASTHA_CONFIG.supabaseUrl || "").trim().replace(/\/+$/, "");
@@ -401,7 +538,8 @@ async function sbFetchProducts() {
     }));
     saveProducts(mapped);
     return mapped;
-  } catch {
+  } catch (err) {
+    console.warn("Supabase fetch products fallback:", err);
     return null;
   }
 }
@@ -430,8 +568,57 @@ async function sbUpsertProduct(p) {
       body: JSON.stringify(payload)
     });
     return res.ok;
-  } catch {
+  } catch (err) {
+    console.warn("Supabase upsert product error:", err);
     return false;
+  }
+}
+
+async function sbDeleteProduct(id) {
+  const { url, key, enabled } = getSupabaseConfig();
+  if (!enabled) return false;
+  try {
+    const res = await fetch(`${url}/rest/v1/products?id=eq.${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: supabaseHeaders(key)
+    });
+    return res.ok;
+  } catch (err) {
+    console.warn("Supabase delete product error:", err);
+    return false;
+  }
+}
+
+async function sbFetchOrders() {
+  const { url, key, enabled } = getSupabaseConfig();
+  if (!enabled) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/orders?select=*&order=created_at.desc`, {
+      headers: supabaseHeaders(key)
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return null;
+    const mapped = rows.map(r => ({
+      invoice: r.invoice,
+      customer: r.customer,
+      contact: r.contact,
+      productId: r.product_id,
+      productName: r.product_name,
+      cost: Number(r.cost || 0),
+      basePrice: Number(r.base_price || 0),
+      uniqueCode: Number(r.unique_code || 0),
+      price: Number(r.total_price || 0),
+      paymentMethod: r.payment_method || "QRIS",
+      status: r.status || "Menunggu Pembayaran",
+      warrantyDays: Number(r.warranty_days || 30),
+      createdAt: r.created_at || new Date().toISOString()
+    }));
+    saveOrders(mapped);
+    return mapped;
+  } catch (err) {
+    console.warn("Supabase fetch orders fallback:", err);
+    return null;
   }
 }
 
@@ -460,131 +647,67 @@ async function sbUpsertOrder(o) {
       body: JSON.stringify(payload)
     });
     return res.ok;
-  } catch {
+  } catch (err) {
+    console.warn("Supabase upsert order error:", err);
     return false;
   }
 }
 
-function ensureDrawerExists() {
-  if (document.getElementById("astha-side-drawer")) return;
-  const path = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-  const backdrop = document.createElement("div");
-  backdrop.id = "astha-drawer-backdrop";
-  backdrop.className = "drawer-backdrop";
-  backdrop.onclick = closeNavDrawer;
-
-  const drawer = document.createElement("aside");
-  drawer.id = "astha-side-drawer";
-  drawer.className = "side-drawer";
-  drawer.setAttribute("aria-label", "Menu Navigasi");
-  drawer.innerHTML = `
-    <div>
-      <div class="drawer-head">
-        <div class="brand">
-          <span class="brand-mark">A</span>
-          <span>Asthapedia</span>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeNavDrawer()">Tutup</button>
-      </div>
-      <nav class="drawer-links">
-        <a href="index.html" class="${path === 'index.html' ? 'active' : ''}"><span>Beranda</span><span>→</span></a>
-        <a href="katalog.html" class="${path === 'katalog.html' ? 'active' : ''}"><span>Katalog Produk</span><span>→</span></a>
-        <a href="cek-pesanan.html" class="${path === 'cek-pesanan.html' ? 'active' : ''}"><span>Cek Pesanan & Garansi</span><span>→</span></a>
-        <a href="member.html" class="${path === 'member.html' ? 'active' : ''}"><span>Member & FAQ</span><span>→</span></a>
-      </nav>
-    </div>
-    <div class="drawer-footer">
-      <div><strong>Asthapedia Store</strong></div>
-      <div>QRIS Dinamis & Riwayat Terpantau</div>
-    </div>
-  `;
-
-  document.body.appendChild(backdrop);
-  document.body.appendChild(drawer);
-}
-
-function openNavDrawer() {
-  ensureDrawerExists();
-  const b = document.getElementById("astha-drawer-backdrop");
-  const d = document.getElementById("astha-side-drawer");
-  if (b) b.classList.add("open");
-  if (d) d.classList.add("open");
-}
-
-function closeNavDrawer() {
-  const b = document.getElementById("astha-drawer-backdrop");
-  const d = document.getElementById("astha-side-drawer");
-  if (b) b.classList.remove("open");
-  if (d) d.classList.remove("open");
-}
-
-function upgradeHeaderHamburger() {
-  const brandLink = document.querySelector(".site-header .brand");
-  if (!brandLink || document.getElementById("hamburger-menu-btn")) return;
-
-  const btn = document.createElement("button");
-  btn.id = "hamburger-menu-btn";
-  btn.type = "button";
-  btn.className = "menu-trigger-btn";
-  btn.setAttribute("aria-label", "Buka Menu Pilihan");
-  btn.onclick = openNavDrawer;
-  btn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>`;
-
-  const mark = brandLink.querySelector(".brand-mark");
-  if (mark) {
-    mark.replaceWith(btn);
-  } else {
-    brandLink.prepend(btn);
-  }
-}
-
-function initScrollReveal() {
-  const targets = document.querySelectorAll("main .hero, main .flash-banner, main .section-head, main .card, main .product-3d-wrap");
-  targets.forEach((el, idx) => {
-    if (!el.classList.contains("reveal-on-scroll")) {
-      el.classList.add("reveal-on-scroll");
-      el.style.transitionDelay = Math.min(idx * 45, 270) + "ms";
-    }
-  });
-
-  if (!("IntersectionObserver" in window)) {
-    targets.forEach(el => el.classList.add("is-visible"));
-    return;
-  }
-
-  if (!window._asthaRevealObserver) {
-    window._asthaRevealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          window._asthaRevealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
-  }
-
-  targets.forEach(el => {
-    if (!el.classList.contains("is-visible")) {
-      window._asthaRevealObserver.observe(el);
-    }
-  });
-}
-
 document.addEventListener("DOMContentLoaded", () => {
-  applySavedTheme();
-  const tBtn = document.getElementById("theme-toggle");
-  if (tBtn) tBtn.addEventListener("click", toggleTheme);
-  initFlashTimer();
-  upgradeHeaderHamburger();
-  ensureDrawerExists();
-  initScrollReveal();
-
   const cfg = getSupabaseConfig();
   if (cfg.enabled) {
     sbFetchProducts().then(res => {
       if (res && typeof window.renderCatalog === "function") window.renderCatalog();
       if (res && typeof window.renderHomeFeatured === "function") window.renderHomeFeatured();
-      if (typeof initScrollReveal === "function") initScrollReveal();
     });
+    sbFetchOrders();
   }
 });
+
+
+/* === Precision Drawer Fix v4 === */
+window.openNavDrawer = function(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (e && e.stopPropagation) e.stopPropagation();
+  if (typeof ensureDrawerExists === "function") ensureDrawerExists();
+  var b = document.getElementById("astha-drawer-backdrop");
+  var d = document.getElementById("astha-side-drawer");
+  if (b) b.classList.add("open");
+  if (d) d.classList.add("open");
+  document.body.classList.add("drawer-open");
+};
+
+window.closeNavDrawer = function(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  var b = document.getElementById("astha-drawer-backdrop");
+  var d = document.getElementById("astha-side-drawer");
+  if (b) b.classList.remove("open");
+  if (d) d.classList.remove("open");
+  document.body.classList.remove("drawer-open");
+};
+
+window.toggleNavDrawer = function(e) {
+  var d = document.getElementById("astha-side-drawer");
+  if (d && d.classList.contains("open")) {
+    window.closeNavDrawer(e);
+  } else {
+    window.openNavDrawer(e);
+  }
+};
+
+function bindSingleHamburger() {
+  var btn = document.getElementById("hamburger-menu-btn");
+  if (btn && !btn.dataset.boundV4) {
+    btn.dataset.boundV4 = "1";
+    btn.addEventListener("click", window.toggleNavDrawer);
+  }
+  document.addEventListener("keydown", function(ev) {
+    if (ev.key === "Escape") window.closeNavDrawer();
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bindSingleHamburger);
+} else {
+  bindSingleHamburger();
+}
