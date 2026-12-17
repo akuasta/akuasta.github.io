@@ -1,4 +1,4 @@
-/* Asthapedia Store Engine v2 — QRIS-Only (Static -> Dynamic DANA Bisnis) + Database Gratis */
+/* Asthapedia Store Engine v3 — QRIS-Only (Static -> Dynamic DANA Bisnis) + Supabase Sync + Riwayat Order Pembeli */
 const ASTHA_CONFIG = {
   storeName: "Asthapedia",
   waNumber: "6281234567890",
@@ -23,6 +23,7 @@ const ASTHA_CONFIG = {
 const STORAGE_KEYS = {
   products: "astha_products_v2",
   orders: "astha_orders_v2",
+  myInvoices: "astha_my_invoices_v2",
   expenses: "astha_expenses_v2",
   accounts: "astha_accounts_v2",
   reviews: "astha_reviews_v2",
@@ -200,6 +201,18 @@ function saveOrders(list) {
   writeJSON(STORAGE_KEYS.orders, list);
 }
 
+function getMyInvoices() {
+  const data = readJSON(STORAGE_KEYS.myInvoices, []);
+  return Array.isArray(data) ? data : [];
+}
+
+function addMyInvoice(invoice) {
+  if (!invoice) return;
+  const list = getMyInvoices().filter(x => x !== invoice);
+  list.unshift(invoice);
+  writeJSON(STORAGE_KEYS.myInvoices, list.slice(0, 30));
+}
+
 function getExpenses() {
   return readJSON(STORAGE_KEYS.expenses, []);
 }
@@ -243,6 +256,26 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => {
     el.style.display = "none";
   }, 2600);
+}
+
+function copyText(text, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast((label || "Teks") + " berhasil disalin!");
+    }).catch(() => fallbackCopy(text, label));
+  } else {
+    fallbackCopy(text, label);
+  }
+}
+
+function fallbackCopy(text, label) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch {}
+  document.body.removeChild(ta);
+  showToast((label || "Teks") + " berhasil disalin!");
 }
 
 function applySavedTheme() {
@@ -293,10 +326,8 @@ function qrisCRC16(str) {
 function convertStaticToDynamicQRIS(staticQris, amount) {
   if (!staticQris || !staticQris.startsWith("000201")) return "";
   let clean = staticQris.trim();
-  // Buang tag CRC lama (6304XXXX)
   const crcIdx = clean.lastIndexOf("6304");
   if (crcIdx !== -1) clean = clean.slice(0, crcIdx);
-  // Ubah POI Method 010211 (statis) -> 010212 (dinamis)
   clean = clean.replace("010211", "010212");
 
   const nominalStr = String(Math.round(Number(amount || 0)));
@@ -393,7 +424,7 @@ function submitOrder(event) {
   const invoice = generateInvoice();
 
   const orders = getOrders();
-  orders.unshift({
+  const newOrder = {
     invoice,
     customer,
     contact,
@@ -407,9 +438,11 @@ function submitOrder(event) {
     status: "Menunggu Pembayaran",
     warrantyDays: Number(p.warrantyDays || 30),
     createdAt: new Date().toISOString()
-  });
+  };
+  orders.unshift(newOrder);
   saveOrders(orders);
-  sbUpsertOrder(orders[0]);
+  addMyInvoice(invoice);
+  sbUpsertOrder(newOrder);
 
   if (p.stock > 0) {
     p.stock -= 1;
@@ -420,7 +453,8 @@ function submitOrder(event) {
   // Tampilkan view QRIS di dalam modal
   document.getElementById("om-form-view").style.display = "none";
   document.getElementById("om-qris-view").style.display = "block";
-  document.getElementById("qris-inv").textContent = invoice;
+  const invEl = document.getElementById("qris-inv");
+  invEl.innerHTML = `${invoice} <button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:0.74rem;margin-left:6px;" onclick="copyText('${invoice}', 'Nomor Invoice')">Salin</button>`;
   document.getElementById("qris-prod").textContent = p.name;
   document.getElementById("qris-unique").textContent = "+" + uniqueCode;
   document.getElementById("qris-total").textContent = formatRp(totalAmount);
@@ -660,6 +694,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (res && typeof window.renderCatalog === "function") window.renderCatalog();
       if (res && typeof window.renderHomeFeatured === "function") window.renderHomeFeatured();
     });
-    sbFetchOrders();
+    sbFetchOrders().then(res => {
+      if (res && typeof window.renderMyOrderHistory === "function") window.renderMyOrderHistory();
+    });
   }
 });
