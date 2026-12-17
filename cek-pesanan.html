@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek Pesanan & Garansi — Asthapedia</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">A</span>
+      <span>Asthapedia</span>
+    </a>
+    <nav class="desktop-nav">
+      <a href="index.html" >Beranda</a>
+      <a href="katalog.html" >Katalog</a>
+      <a href="cek-pesanan.html" class="active">Cek Pesanan</a>
+      <a href="member.html" >Member & FAQ</a>
+      <a href="admin.html" >Admin</a>
+    </nav>
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button">Mode Malam</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <h1>Cek Pesanan & Sisa Garansi</h1>
+  <p style="color:var(--text-muted);margin-bottom:16px;">Masukkan nomor invoice (contoh: <code>AST-261217-001</code>) atau nomor WhatsApp yang digunakan saat memesan.</p>
+
+  <div class="card" style="max-width:640px;">
+    <form onsubmit="searchOrder(event)" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="text" id="cek-query" class="form-control" style="flex:1;min-width:200px;" placeholder="Masukkan nomor invoice atau WhatsApp..." required>
+      <button type="submit" class="btn btn-primary">Cek Sekarang</button>
+    </form>
+  </div>
+
+  <div id="cek-result" style="margin-top:18px;"></div>
+</main>
+
+<nav class="bottom-nav" aria-label="Navigasi Bawah">
+  <a href="index.html" ><span>Beranda</span></a>
+  <a href="katalog.html" ><span>Katalog</span></a>
+  <a href="cek-pesanan.html" class="active"><span>Cek Order</span></a>
+  <a href="member.html" ><span>Member</span></a>
+  <a href="admin.html" ><span>Admin</span></a>
+</nav>
+<script src="assets/app.js"></script>
+<script>
+  function searchOrder(e) {
+    e.preventDefault();
+    const q = document.getElementById("cek-query").value.trim().toLowerCase();
+    const matches = getOrders().filter(o =>
+      o.invoice.toLowerCase() === q || (o.contact || "").toLowerCase().includes(q)
+    );
+    const box = document.getElementById("cek-result");
+    if (!matches.length) {
+      box.innerHTML = `<div class="card" style="color:var(--text-muted);">Pesanan dengan kata kunci tersebut belum ditemukan.</div>`;
+      return;
+    }
+    box.innerHTML = matches.map(o => {
+      const sisa = remainingWarrantyDays(o);
+      const badgeCls = o.status === "Selesai" ? "badge-ok" : "badge-wait";
+      return `
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong>${o.invoice}</strong>
+            <span class="badge ${badgeCls}">${o.status}</span>
+          </div>
+          <p style="margin-top:8px;"><strong>Produk:</strong> ${o.productName}</p>
+          <p><strong>Pembeli:</strong> ${o.customer} (${maskPhone(o.contact)})</p>
+          <p><strong>Pembayaran:</strong> ${o.paymentMethod} — ${formatRp(o.price)}</p>
+          <p><strong>Sisa Garansi:</strong> ${sisa} hari</p>
+        </div>
+      `;
+    }).join("");
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member, Testimoni & FAQ — Asthapedia</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">A</span>
+      <span>Asthapedia</span>
+    </a>
+    <nav class="desktop-nav">
+      <a href="index.html" >Beranda</a>
+      <a href="katalog.html" >Katalog</a>
+      <a href="cek-pesanan.html" >Cek Pesanan</a>
+      <a href="member.html" class="active">Member & FAQ</a>
+      <a href="admin.html" >Admin</a>
+    </nav>
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button">Mode Malam</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <h1>Member, Testimoni & FAQ</h1>
+  <p style="color:var(--text-muted);margin-bottom:18px;">Cek cap loyalitas pesananmu, lihat ulasan pelanggan, dan temukan jawaban pertanyaan umum.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Kartu Member (Cap Loyalitas)</h2>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">Masukkan nomor WhatsApp untuk menghitung jumlah cap dari transaksi selesai.</p>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <input type="text" id="member-phone" class="form-control" placeholder="0812xxxxxxxx">
+        <button type="button" class="btn btn-primary" onclick="checkStamps()">Cek</button>
+      </div>
+      <div id="stamps-grid" class="stamps-grid"></div>
+      <p id="member-info" style="font-size:0.88rem;color:var(--text-muted);"></p>
+    </div>
+
+    <div class="card">
+      <h2>Hubungi Asthapedia</h2>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin:6px 0 14px;">Butuh bantuan cepat atau klaim garansi? Hubungi kami melalui saluran resmi:</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <a href="https://wa.me/6281234567890" target="_blank" class="btn btn-primary">Chat WhatsApp</a>
+        <a href="https://discord.com" target="_blank" class="btn btn-outline">Gabung Server Discord</a>
+        <a href="https://t.me" target="_blank" class="btn btn-outline">Kanal / Bot Telegram</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>Testimoni Pelanggan</h2>
+  </div>
+  <div id="reviews-list" class="grid-2"></div>
+
+  <div class="section-head">
+    <h2>Pertanyaan Umum (FAQ)</h2>
+  </div>
+  <div class="card">
+    <details class="faq-item">
+      <summary>Bagaimana cara memesan produk?</summary>
+      <p>Buka halaman Katalog, pilih produk, klik Pesan Sekarang, lalu isi data dan pilih metode pembayaran. Kamu akan langsung mendapatkan nomor invoice.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Bagaimana cara cek sisa garansi?</summary>
+      <p>Masuk ke halaman Cek Pesanan, lalu masukkan nomor invoice atau nomor WhatsApp yang digunakan saat pemesanan.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Kapan pesanan diproses?</summary>
+      <p>Pesanan diproses setelah pembayaran terkonfirmasi oleh admin atau sistem otomatis.</p>
+    </details>
+  </div>
+</main>
+
+<nav class="bottom-nav" aria-label="Navigasi Bawah">
+  <a href="index.html" ><span>Beranda</span></a>
+  <a href="katalog.html" ><span>Katalog</span></a>
+  <a href="cek-pesanan.html" ><span>Cek Order</span></a>
+  <a href="member.html" class="active"><span>Member</span></a>
+  <a href="admin.html" ><span>Admin</span></a>
+</nav>
+<script src="assets/app.js"></script>
+<script>
+  function renderStamps(count) {
+    const grid = document.getElementById("stamps-grid");
+    let html = "";
+    for (let i = 1; i <= 10; i++) {
+      html += `<div class="stamp-slot ${i <= count ? 'filled' : ''}">${i <= count ? 'CAP' : i}</div>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function checkStamps() {
+    const phone = document.getElementById("member-phone").value.trim().toLowerCase();
+    const orders = getOrders().filter(o => o.status === "Selesai" && (!phone || (o.contact || "").toLowerCase().includes(phone)));
+    const count = Math.min(10, orders.length);
+    renderStamps(count);
+    document.getElementById("member-info").textContent = `Total transaksi selesai: ${orders.length} (Cap tampil: ${count}/10).`;
+  }
+
+  function renderReviews() {
+    const wrap = document.getElementById("reviews-list");
+    wrap.innerHTML = getReviews().map(r => `
+      <div class="card">
+        <strong>${r.name}</strong> <span style="color:var(--text-muted);font-size:0.84rem;">— ${r.product}</span>
+        <p style="margin-top:6px;font-size:0.9rem;">${r.text}</p>
+      </div>
+    `).join("");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderStamps(0);
+    renderReviews();
+  });
+</script>
+</body>
+</html>

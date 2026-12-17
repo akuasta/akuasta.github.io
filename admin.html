@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin — Asthapedia</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">A</span>
+      <span>Asthapedia</span>
+    </a>
+    <nav class="desktop-nav">
+      <a href="index.html" >Beranda</a>
+      <a href="katalog.html" >Katalog</a>
+      <a href="cek-pesanan.html" >Cek Pesanan</a>
+      <a href="member.html" >Member & FAQ</a>
+      <a href="admin.html" class="active">Admin</a>
+    </nav>
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button">Mode Malam</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="section-head" style="margin-top:4px;">
+    <div>
+      <h1>Panel Admin Asthapedia</h1>
+      <p style="color:var(--text-muted);font-size:0.9rem;">Kelola produk, pesanan, akun & FH, keuangan, import pricelist, dan backup JSON tanpa bongkar HTML.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="exportBackup()">Export Backup JSON</button>
+      <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+        Import JSON <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+      </label>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="openTab('tab-dashboard', this)">Keuangan</button>
+    <button class="tab-btn" onclick="openTab('tab-products', this)">Kelola Produk</button>
+    <button class="tab-btn" onclick="openTab('tab-orders', this)">Pesanan Masuk</button>
+    <button class="tab-btn" onclick="openTab('tab-accounts', this)">Akun & FH</button>
+    <button class="tab-btn" onclick="openTab('tab-tools', this)">Kalkulator & Import</button>
+    <button class="tab-btn" onclick="openTab('tab-testi', this)">Testi & Watermark</button>
+  </div>
+
+  <!-- Tab 1: Keuangan -->
+  <section id="tab-dashboard" class="tab-panel active">
+    <div class="grid-4" style="margin-bottom:16px;">
+      <div class="stat-card"><div class="stat-label">Omzet</div><div class="stat-val" id="stat-omzet">Rp0</div></div>
+      <div class="stat-card"><div class="stat-label">Total Modal</div><div class="stat-val" id="stat-modal">Rp0</div></div>
+      <div class="stat-card"><div class="stat-label">Pengeluaran</div><div class="stat-val" id="stat-expense">Rp0</div></div>
+      <div class="stat-card"><div class="stat-label">Profit Bersih</div><div class="stat-val" id="stat-profit">Rp0</div></div>
+    </div>
+    <div class="card">
+      <h3>Tambah Pengeluaran Operasional</h3>
+      <form onsubmit="addExpense(event)" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <input type="text" id="exp-note" class="form-control" style="flex:2;min-width:180px;" placeholder="Keterangan (misal: Iklan, Domain)" required>
+        <input type="number" id="exp-amount" class="form-control" style="flex:1;min-width:130px;" placeholder="Nominal Rp" required>
+        <button type="submit" class="btn btn-primary">Catat</button>
+      </form>
+      <div id="expense-list" class="table-wrap" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- Tab 2: Kelola Produk -->
+  <section id="tab-products" class="tab-panel">
+    <div class="card" style="margin-bottom:16px;">
+      <h3 id="prod-form-title">Tambah / Edit Produk</h3>
+      <form onsubmit="saveProductForm(event)" style="margin-top:12px;">
+        <input type="hidden" id="p-id">
+        <div class="grid-2">
+          <div class="form-group"><label>Nama Produk</label><input id="p-name" class="form-control" required></div>
+          <div class="form-group"><label>Kategori</label><input id="p-category" class="form-control" placeholder="Streaming / Musik / Desain" required></div>
+          <div class="form-group"><label>Harga Modal (Rp)</label><input id="p-cost" type="number" class="form-control" required></div>
+          <div class="form-group"><label>Harga Jual (Rp)</label><input id="p-price" type="number" class="form-control" required></div>
+          <div class="form-group"><label>Harga Coret (Opsional)</label><input id="p-old" type="number" class="form-control" value="0"></div>
+          <div class="form-group"><label>Stok</label><input id="p-stock" type="number" class="form-control" value="10" required></div>
+          <div class="form-group"><label>Garansi (Hari)</label><input id="p-warranty" type="number" class="form-control" value="30" required></div>
+          <div class="form-group"><label>Deskripsi Singkat</label><input id="p-desc" class="form-control"></div>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 12px;">
+          <label><input type="checkbox" id="p-flash"> Tampilkan di Flash Sale</label>
+          <label><input type="checkbox" id="p-bundle"> Tandai sebagai Bundling</label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">Simpan Produk</button>
+          <button type="button" class="btn btn-outline" onclick="resetProductForm()">Reset</button>
+          <button type="button" class="btn btn-outline" onclick="exportProductsJson()">Export products.json</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Daftar Produk Aktif</h3>
+      <div id="admin-products-table" class="table-wrap" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- Tab 3: Pesanan Masuk -->
+  <section id="tab-orders" class="tab-panel">
+    <div class="card">
+      <h3>Pesanan Masuk</h3>
+      <div id="admin-orders-table" class="table-wrap" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- Tab 4: Akun & FH -->
+  <section id="tab-accounts" class="tab-panel">
+    <div class="card" style="margin-bottom:16px;">
+      <h3>Tambah Stok Akun First Hand (FH)</h3>
+      <form onsubmit="addAccount(event)" class="grid-3" style="margin-top:10px;">
+        <input id="acc-label" class="form-control" placeholder="Produk (misal: Netflix FH)" required>
+        <input id="acc-cred" class="form-control" placeholder="Email / Keterangan Slot" required>
+        <input id="acc-slot" type="number" class="form-control" placeholder="Sisa Slot" value="5" required>
+        <button type="submit" class="btn btn-primary">Simpan Stok FH</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Daftar Akun & Slot</h3>
+      <div id="accounts-table" class="table-wrap" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- Tab 5: Kalkulator & Import Pricelist -->
+  <section id="tab-tools" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Kalkulator Harga Jual</h3>
+        <div class="form-group" style="margin-top:10px;"><label>Harga Modal (Rp)</label><input type="number" id="calc-cost" class="form-control" oninput="calcMargin()"></div>
+        <div class="form-group"><label>Margin Profit (Rp)</label><input type="number" id="calc-margin" class="form-control" value="5000" oninput="calcMargin()"></div>
+        <p id="calc-result" style="font-weight:800;color:var(--primary);font-size:1.1rem;">Harga Jual: Rp0</p>
+      </div>
+      <div class="card">
+        <h3>Import Pricelist dari Teks</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin:6px 0;">Format per baris: <code>Nama | Kategori | Modal | Jual | Stok</code></p>
+        <textarea id="bulk-text" class="form-control" rows="5" placeholder="Disney+ 1 Bulan | Streaming | 15000 | 22000 | 10"></textarea>
+        <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="importBulkProducts()">Import ke Katalog</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 6: Testi & Watermark -->
+  <section id="tab-testi" class="tab-panel">
+    <div class="card" style="max-width:640px;">
+      <h3>Format Bukti & Sensor Nomor Otomatis</h3>
+      <div class="form-group" style="margin-top:10px;"><label>Nomor WhatsApp Pembeli</label><input id="wm-phone" class="form-control" value="081234567890" oninput="updateWatermarkPreview()"></div>
+      <div class="form-group"><label>Produk</label><input id="wm-product" class="form-control" value="Netflix Premium 1 Bulan" oninput="updateWatermarkPreview()"></div>
+      <div class="form-group"><label>Catatan Testi</label><input id="wm-note" class="form-control" value="Done, terima kasih sudah order!" oninput="updateWatermarkPreview()"></div>
+      <pre id="wm-preview" style="background:var(--bg-soft);padding:14px;border-radius:12px;border:1px solid var(--border);white-space:pre-wrap;font-size:0.9rem;"></pre>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Navigasi Bawah">
+  <a href="index.html" ><span>Beranda</span></a>
+  <a href="katalog.html" ><span>Katalog</span></a>
+  <a href="cek-pesanan.html" ><span>Cek Order</span></a>
+  <a href="member.html" ><span>Member</span></a>
+  <a href="admin.html" class="active"><span>Admin</span></a>
+</nav>
+<script src="assets/app.js"></script>
+<script>
+  function openTab(id, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function renderAdminDashboard() {
+    const orders = getOrders().filter(o => o.status === "Selesai");
+    const omzet = orders.reduce((s, o) => s + Number(o.price || 0), 0);
+    const modal = orders.reduce((s, o) => s + Number(o.cost || 0), 0);
+    const expenses = getExpenses();
+    const expTotal = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+    const profit = omzet - modal - expTotal;
+
+    document.getElementById("stat-omzet").textContent = formatRp(omzet);
+    document.getElementById("stat-modal").textContent = formatRp(modal);
+    document.getElementById("stat-expense").textContent = formatRp(expTotal);
+    document.getElementById("stat-profit").textContent = formatRp(profit);
+
+    document.getElementById("expense-list").innerHTML = expenses.length
+      ? `<table><tr><th>Keterangan</th><th>Nominal</th><th>Aksi</th></tr>` +
+        expenses.map((e, i) => `<tr><td>${e.note}</td><td>${formatRp(e.amount)}</td><td><button class="btn btn-danger btn-sm" onclick="deleteExpense(${i})">Hapus</button></td></tr>`).join("") +
+        `</table>`
+      : `<p style="color:var(--text-muted);font-size:0.88rem;">Belum ada pengeluaran tercatat.</p>`;
+  }
+
+  function addExpense(e) {
+    e.preventDefault();
+    const list = getExpenses();
+    list.unshift({ note: document.getElementById("exp-note").value.trim(), amount: Number(document.getElementById("exp-amount").value || 0) });
+    saveExpenses(list);
+    e.target.reset();
+    renderAdminDashboard();
+    showToast("Pengeluaran dicatat.");
+  }
+
+  function deleteExpense(idx) {
+    const list = getExpenses();
+    list.splice(idx, 1);
+    saveExpenses(list);
+    renderAdminDashboard();
+  }
+
+  function renderAdminProducts() {
+    const list = getProducts();
+    document.getElementById("admin-products-table").innerHTML =
+      `<table><tr><th>Nama</th><th>Kategori</th><th>Modal</th><th>Jual</th><th>Stok</th><th>Aksi</th></tr>` +
+      list.map(p => `<tr>
+        <td>${p.name}</td>
+        <td>${p.category}</td>
+        <td>${formatRp(p.cost)}</td>
+        <td>${formatRp(p.price)}</td>
+        <td>${p.stock}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="editProduct('${p.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Hapus</button>
+        </td>
+      </tr>`).join("") + `</table>`;
+  }
+
+  function saveProductForm(e) {
+    e.preventDefault();
+    const list = getProducts();
+    const id = document.getElementById("p-id").value || ("PRD-" + Math.floor(100 + Math.random() * 900));
+    const item = {
+      id,
+      name: document.getElementById("p-name").value.trim(),
+      category: document.getElementById("p-category").value.trim(),
+      cost: Number(document.getElementById("p-cost").value || 0),
+      price: Number(document.getElementById("p-price").value || 0),
+      oldPrice: Number(document.getElementById("p-old").value || 0),
+      stock: Number(document.getElementById("p-stock").value || 0),
+      warrantyDays: Number(document.getElementById("p-warranty").value || 30),
+      desc: document.getElementById("p-desc").value.trim(),
+      flashSale: document.getElementById("p-flash").checked,
+      bundle: document.getElementById("p-bundle").checked,
+      source: "manual"
+    };
+    const idx = list.findIndex(x => x.id === id);
+    if (idx >= 0) list[idx] = item;
+    else list.unshift(item);
+    saveProducts(list);
+    resetProductForm();
+    renderAdminProducts();
+    showToast("Produk berhasil disimpan!");
+  }
+
+  function editProduct(id) {
+    const p = getProducts().find(x => x.id === id);
+    if (!p) return;
+    document.getElementById("p-id").value = p.id;
+    document.getElementById("p-name").value = p.name;
+    document.getElementById("p-category").value = p.category;
+    document.getElementById("p-cost").value = p.cost;
+    document.getElementById("p-price").value = p.price;
+    document.getElementById("p-old").value = p.oldPrice || 0;
+    document.getElementById("p-stock").value = p.stock;
+    document.getElementById("p-warranty").value = p.warrantyDays || 30;
+    document.getElementById("p-desc").value = p.desc || "";
+    document.getElementById("p-flash").checked = !!p.flashSale;
+    document.getElementById("p-bundle").checked = !!p.bundle;
+    document.getElementById("prod-form-title").textContent = "Edit Produk: " + p.name;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function deleteProduct(id) {
+    if (!confirm("Hapus produk ini?")) return;
+    saveProducts(getProducts().filter(x => x.id !== id));
+    renderAdminProducts();
+    showToast("Produk dihapus.");
+  }
+
+  function resetProductForm() {
+    document.getElementById("p-id").value = "";
+    document.getElementById("prod-form-title").textContent = "Tambah / Edit Produk";
+    document.querySelector("#tab-products form").reset();
+  }
+
+  function renderAdminOrders() {
+    const list = getOrders();
+    document.getElementById("admin-orders-table").innerHTML =
+      `<table><tr><th>Invoice</th><th>Pembeli</th><th>Produk</th><th>Total</th><th>Status</th><th>Aksi</th></tr>` +
+      list.map(o => `<tr>
+        <td>${o.invoice}</td>
+        <td>${o.customer}</td>
+        <td>${o.productName}</td>
+        <td>${formatRp(o.price)}</td>
+        <td><span class="badge ${o.status === 'Selesai' ? 'badge-ok' : 'badge-wait'}">${o.status}</span></td>
+        <td>
+          ${o.status !== 'Selesai' ? `<button class="btn btn-primary btn-sm" onclick="markOrderDone('${o.invoice}')">Selesaikan</button>` : ''}
+        </td>
+      </tr>`).join("") + `</table>`;
+  }
+
+  function markOrderDone(inv) {
+    const list = getOrders();
+    const o = list.find(x => x.invoice === inv);
+    if (o) o.status = "Selesai";
+    saveOrders(list);
+    renderAdminOrders();
+    renderAdminDashboard();
+    showToast("Pesanan ditandai selesai.");
+  }
+
+  function renderAccounts() {
+    const list = getAccounts();
+    document.getElementById("accounts-table").innerHTML = list.length
+      ? `<table><tr><th>Label</th><th>Email / Slot</th><th>Sisa Slot</th><th>Aksi</th></tr>` +
+        list.map((a, i) => `<tr><td>${a.label}</td><td>${a.cred}</td><td>${a.slot}</td><td><button class="btn btn-danger btn-sm" onclick="deleteAccount(${i})">Hapus</button></td></tr>`).join("") + `</table>`
+      : `<p style="color:var(--text-muted);font-size:0.88rem;">Belum ada stok akun FH.</p>`;
+  }
+
+  function addAccount(e) {
+    e.preventDefault();
+    const list = getAccounts();
+    list.unshift({
+      label: document.getElementById("acc-label").value.trim(),
+      cred: document.getElementById("acc-cred").value.trim(),
+      slot: Number(document.getElementById("acc-slot").value || 0)
+    });
+    saveAccounts(list);
+    e.target.reset();
+    renderAccounts();
+    showToast("Stok akun FH ditambahkan.");
+  }
+
+  function deleteAccount(i) {
+    const list = getAccounts();
+    list.splice(i, 1);
+    saveAccounts(list);
+    renderAccounts();
+  }
+
+  function calcMargin() {
+    const cost = Number(document.getElementById("calc-cost").value || 0);
+    const margin = Number(document.getElementById("calc-margin").value || 0);
+    document.getElementById("calc-result").textContent = "Harga Jual: " + formatRp(cost + margin);
+  }
+
+  function importBulkProducts() {
+    const lines = document.getElementById("bulk-text").value.split("\n").map(l => l.trim()).filter(Boolean);
+    const list = getProducts();
+    let count = 0;
+    lines.forEach(line => {
+      const parts = line.split("|").map(x => x.trim());
+      if (parts.length >= 4) {
+        list.unshift({
+          id: "PRD-" + Math.floor(100 + Math.random() * 900) + count,
+          name: parts[0],
+          category: parts[1] || "Umum",
+          cost: Number(parts[2] || 0),
+          price: Number(parts[3] || 0),
+          oldPrice: 0,
+          stock: Number(parts[4] || 10),
+          warrantyDays: 30,
+          flashSale: false,
+          bundle: false,
+          source: "import",
+          desc: "Diimpor dari pricelist."
+        });
+        count++;
+      }
+    });
+    saveProducts(list);
+    renderAdminProducts();
+    showToast(`${count} produk berhasil diimpor!`);
+  }
+
+  function updateWatermarkPreview() {
+    const phone = maskPhone(document.getElementById("wm-phone").value);
+    const prod = document.getElementById("wm-product").value;
+    const note = document.getElementById("wm-note").value;
+    document.getElementById("wm-preview").textContent =
+      `[BUKTI TRANSAKSI - ASTHAPEDIA]\nPembeli : ${phone}\nProduk  : ${prod}\nStatus  : ${note}\nWatermark: @Asthapedia`;
+  }
+
+  function downloadFile(filename, text) {
+    const blob = new Blob([text], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+
+  function exportProductsJson() {
+    downloadFile("products.json", JSON.stringify(getProducts(), null, 2));
+  }
+
+  function exportBackup() {
+    const backup = {
+      products: getProducts(),
+      orders: getOrders(),
+      expenses: getExpenses(),
+      accounts: getAccounts(),
+      reviews: getReviews()
+    };
+    downloadFile("asthapedia-backup.json", JSON.stringify(backup, null, 2));
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (data.products) saveProducts(data.products);
+        if (data.orders) saveOrders(data.orders);
+        if (data.expenses) saveExpenses(data.expenses);
+        if (data.accounts) saveAccounts(data.accounts);
+        if (data.reviews) saveReviews(data.reviews);
+        renderAdminDashboard();
+        renderAdminProducts();
+        renderAdminOrders();
+        renderAccounts();
+        showToast("Backup berhasil dipulihkan!");
+      } catch {
+        showToast("File JSON tidak valid.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderAdminDashboard();
+    renderAdminProducts();
+    renderAdminOrders();
+    renderAccounts();
+    updateWatermarkPreview();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asthapedia — Web Order & Aplikasi Premium</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">A</span>
+      <span>Asthapedia</span>
+    </a>
+    <nav class="desktop-nav">
+      <a href="index.html" class="active">Beranda</a>
+      <a href="katalog.html" >Katalog</a>
+      <a href="cek-pesanan.html" >Cek Pesanan</a>
+      <a href="member.html" >Member & FAQ</a>
+      <a href="admin.html" >Admin</a>
+    </nav>
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button">Mode Malam</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <span class="hero-badge">Layanan Digital & Aplikasi Premium</span>
+    <h1>Belanja Aplikasi Premium Lebih Cepat, Rapi & Bergaransi</h1>
+    <p>Pilih produk favoritmu, buat invoice otomatis, dan cek sisa garansi langsung dari satu tempat. Terhubung ke WhatsApp, Discord, dan Telegram.</p>
+    <div class="hero-actions">
+      <a href="katalog.html" class="btn btn-white">Lihat Katalog Lengkap</a>
+      <a href="cek-pesanan.html" class="btn btn-glass">Cek Pesanan & Garansi</a>
+    </div>
+  </section>
+
+  <section class="flash-banner">
+    <div>
+      <strong>Flash Sale Hari Ini</strong>
+      <div style="font-size:0.86rem;color:var(--text-muted);">Harga spesial & paket bundling berakhir dalam:</div>
+    </div>
+    <div class="timer-boxes">
+      <span class="timer-box" id="cd-h">00</span> :
+      <span class="timer-box" id="cd-m">00</span> :
+      <span class="timer-box" id="cd-s">00</span>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>Produk Unggulan (Interaktif 3D)</h2>
+    <a href="katalog.html" class="btn btn-outline btn-sm">Semua Produk</a>
+  </div>
+  <div id="home-products" class="grid-3"></div>
+
+  <div class="section-head" style="margin-top:32px;">
+    <h2>Keunggulan Asthapedia</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3>Invoice Otomatis</h3>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Setiap pesanan langsung mendapatkan nomor invoice unik dan tersimpan di panel admin.</p>
+    </div>
+    <div class="card">
+      <h3>Cek Garansi Mudah</h3>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Masukkan nomor invoice di halaman Cek Pesanan untuk melihat status dan sisa masa garansi.</p>
+    </div>
+    <div class="card">
+      <h3>Member & Loyalitas</h3>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px;">Kumpulkan cap loyalitas di Kartu Member untuk mendapatkan potongan harga spesial.</p>
+    </div>
+  </div>
+</main>
+
+<div id="order-modal" class="modal-backdrop" onclick="if(event.target===this) closeOrderModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>Buat Pesanan</h3>
+      <button class="btn btn-outline btn-sm" type="button" onclick="closeOrderModal()">Tutup</button>
+    </div>
+    <p id="om-product-name" style="font-weight:700;"></p>
+    <p id="om-product-price" style="color:var(--primary);font-weight:800;margin-bottom:14px;"></p>
+    <form onsubmit="submitOrder(event)">
+      <input type="hidden" id="om-product-id">
+      <div class="form-group">
+        <label>Nama Pembeli</label>
+        <input type="text" id="om-customer" class="form-control" placeholder="Contoh: Raka" required>
+      </div>
+      <div class="form-group">
+        <label>Nomor WhatsApp / Username Telegram</label>
+        <input type="text" id="om-contact" class="form-control" placeholder="0812xxxxxxxx" required>
+      </div>
+      <div class="form-group">
+        <label>Pilihan Pembayaran</label>
+        <select id="om-payment" class="form-control">
+          <option value="QRIS">QRIS (Semua E-Wallet & Bank)</option>
+          <option value="DANA">DANA</option>
+          <option value="Transfer Bank">Transfer Bank</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Konfirmasi & Buat Invoice</button>
+    </form>
+  </div>
+</div>
+<nav class="bottom-nav" aria-label="Navigasi Bawah">
+  <a href="index.html" class="active"><span>Beranda</span></a>
+  <a href="katalog.html" ><span>Katalog</span></a>
+  <a href="cek-pesanan.html" ><span>Cek Order</span></a>
+  <a href="member.html" ><span>Member</span></a>
+  <a href="admin.html" ><span>Admin</span></a>
+</nav>
+<script src="assets/app.js"></script>
+<script>
+  function renderHomeFeatured() {
+    const container = document.getElementById("home-products");
+    const list = getProducts().filter(p => p.flashSale || p.bundle).slice(0, 6);
+    container.innerHTML = (list.length ? list : getProducts().slice(0, 6)).map(renderProductCardHTML).join("");
+    attach3DTilt();
+  }
+  window.renderHomeFeatured = renderHomeFeatured;
+  document.addEventListener("DOMContentLoaded", renderHomeFeatured);
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog Produk — Asthapedia</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">A</span>
+      <span>Asthapedia</span>
+    </a>
+    <nav class="desktop-nav">
+      <a href="index.html" >Beranda</a>
+      <a href="katalog.html" class="active">Katalog</a>
+      <a href="cek-pesanan.html" >Cek Pesanan</a>
+      <a href="member.html" >Member & FAQ</a>
+      <a href="admin.html" >Admin</a>
+    </nav>
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button">Mode Malam</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="section-head" style="margin-top:4px;">
+    <div>
+      <h1>Katalog Produk</h1>
+      <p style="color:var(--text-muted);font-size:0.92rem;">Daftar produk diperbarui otomatis dari Panel Admin (atau API Supplier jika diaktifkan).</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px;">
+    <input type="search" id="search-input" class="form-control" placeholder="Cari produk (misal: Netflix, Spotify, Canva)..." oninput="renderCatalog()">
+    <div id="category-chips" class="chip-row"></div>
+  </div>
+
+  <div id="catalog-grid" class="grid-3"></div>
+</main>
+
+<div id="order-modal" class="modal-backdrop" onclick="if(event.target===this) closeOrderModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>Buat Pesanan</h3>
+      <button class="btn btn-outline btn-sm" type="button" onclick="closeOrderModal()">Tutup</button>
+    </div>
+    <p id="om-product-name" style="font-weight:700;"></p>
+    <p id="om-product-price" style="color:var(--primary);font-weight:800;margin-bottom:14px;"></p>
+    <form onsubmit="submitOrder(event)">
+      <input type="hidden" id="om-product-id">
+      <div class="form-group">
+        <label>Nama Pembeli</label>
+        <input type="text" id="om-customer" class="form-control" placeholder="Contoh: Raka" required>
+      </div>
+      <div class="form-group">
+        <label>Nomor WhatsApp / Username Telegram</label>
+        <input type="text" id="om-contact" class="form-control" placeholder="0812xxxxxxxx" required>
+      </div>
+      <div class="form-group">
+        <label>Pilihan Pembayaran</label>
+        <select id="om-payment" class="form-control">
+          <option value="QRIS">QRIS (Semua E-Wallet & Bank)</option>
+          <option value="DANA">DANA</option>
+          <option value="Transfer Bank">Transfer Bank</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Konfirmasi & Buat Invoice</button>
+    </form>
+  </div>
+</div>
+<nav class="bottom-nav" aria-label="Navigasi Bawah">
+  <a href="index.html" ><span>Beranda</span></a>
+  <a href="katalog.html" class="active"><span>Katalog</span></a>
+  <a href="cek-pesanan.html" ><span>Cek Order</span></a>
+  <a href="member.html" ><span>Member</span></a>
+  <a href="admin.html" ><span>Admin</span></a>
+</nav>
+<script src="assets/app.js"></script>
+<script>
+  let activeCategory = "Semua";
+
+  function renderCategories() {
+    const products = getProducts();
+    const cats = ["Semua", ...new Set(products.map(p => p.category).filter(Boolean))];
+    const wrap = document.getElementById("category-chips");
+    wrap.innerHTML = cats.map(c =>
+      `<button type="button" class="chip ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
+    ).join("");
+  }
+
+  function setCategory(cat) {
+    activeCategory = cat;
+    renderCategories();
+    renderCatalog();
+  }
+
+  function renderCatalog() {
+    const q = (document.getElementById("search-input").value || "").toLowerCase().trim();
+    const list = getProducts().filter(p => {
+      const matchCat = activeCategory === "Semua" || p.category === activeCategory;
+      const matchQ = !q || p.name.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+    const grid = document.getElementById("catalog-grid");
+    if (!list.length) {
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">Produk tidak ditemukan.</div>`;
+      return;
+    }
+    grid.innerHTML = list.map(renderProductCardHTML).join("");
+    attach3DTilt();
+  }
+
+  window.renderCatalog = renderCatalog;
+  document.addEventListener("DOMContentLoaded", () => {
+    renderCategories();
+    renderCatalog();
+  });
+</script>
+</body>
+</html>
