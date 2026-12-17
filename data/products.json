@@ -1,1 +1,86 @@
-
+[
+  {
+    "id": "PRD-101",
+    "name": "Netflix Premium 1 Bulan (Sharing)",
+    "category": "Streaming",
+    "cost": 18000,
+    "price": 25000,
+    "oldPrice": 32000,
+    "stock": 14,
+    "warrantyDays": 30,
+    "flashSale": true,
+    "bundle": false,
+    "source": "manual",
+    "desc": "4K UHD, profil privat, garansi penuh 30 hari."
+  },
+  {
+    "id": "PRD-102",
+    "name": "Spotify Premium 1 Bulan (Individual)",
+    "category": "Musik",
+    "cost": 12000,
+    "price": 19000,
+    "oldPrice": 25000,
+    "stock": 20,
+    "warrantyDays": 30,
+    "flashSale": true,
+    "bundle": false,
+    "source": "manual",
+    "desc": "Tanpa iklan, bebas download offline, kualitas audio tinggi."
+  },
+  {
+    "id": "PRD-103",
+    "name": "Canva Pro 1 Bulan (Invite Email)",
+    "category": "Desain",
+    "cost": 4000,
+    "price": 10000,
+    "oldPrice": 15000,
+    "stock": 35,
+    "warrantyDays": 30,
+    "flashSale": false,
+    "bundle": false,
+    "source": "manual",
+    "desc": "Akses fitur Pro, brand kit, dan template premium."
+  },
+  {
+    "id": "PRD-104",
+    "name": "CapCut Pro 1 Bulan",
+    "category": "Editing",
+    "cost": 14000,
+    "price": 22000,
+    "oldPrice": 30000,
+    "stock": 9,
+    "warrantyDays": 25,
+    "flashSale": false,
+    "bundle": false,
+    "source": "manual",
+    "desc": "Bebas efek Pro, export tanpa watermark."
+  },
+  {
+    "id": "PRD-105",
+    "name": "Paket Bundling: Netflix + Spotify",
+    "category": "Bundling",
+    "cost": 29000,
+    "price": 40000,
+    "oldPrice": 55000,
+    "stock": 8,
+    "warrantyDays": 30,
+    "flashSale": true,
+    "bundle": true,
+    "source": "manual",
+    "desc": "Lebih hemat untuk hiburan harian 1 bulan penuh."
+  },
+  {
+    "id": "PRD-106",
+    "name": "YouTube Premium 1 Bulan",
+    "category": "Streaming",
+    "cost": 8000,
+    "price": 15000,
+    "oldPrice": 20000,
+    "stock": 18,
+    "warrantyDays": 30,
+    "flashSale": false,
+    "bundle": false,
+    "source": "manual",
+    "desc": "Bebas iklan, putar di latar belakang, termasuk YT Music."
+  }
+]
