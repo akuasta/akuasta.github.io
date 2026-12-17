@@ -12,6 +12,10 @@ const ASTHA_CONFIG = {
   uniqueCodeMin: 0,
   uniqueCodeMax: 25,
 
+  // === SUPABASE DATABASE ONLINE ===
+  supabaseUrl: "https://dmeskvgqmkffmbejwja.supabase.co",
+  supabaseAnonKey: "",
+
   // === OPSIONAL: CLOUDFLARE WORKER (API SUPPLIER) ===
   supplierWorkerUrl: ""
 };
@@ -156,11 +160,14 @@ function writeJSON(key, value) {
 }
 
 function getSettings() {
-  return readJSON(STORAGE_KEYS.settings, {
-    staticQrisString: ASTHA_CONFIG.staticQrisString,
-    uniqueCodeMax: ASTHA_CONFIG.uniqueCodeMax,
-    supplierWorkerUrl: ASTHA_CONFIG.supplierWorkerUrl
-  });
+  const s = readJSON(STORAGE_KEYS.settings, {});
+  return {
+    staticQrisString: s.staticQrisString ?? ASTHA_CONFIG.staticQrisString,
+    uniqueCodeMax: s.uniqueCodeMax ?? ASTHA_CONFIG.uniqueCodeMax,
+    supplierWorkerUrl: s.supplierWorkerUrl ?? ASTHA_CONFIG.supplierWorkerUrl,
+    supabaseUrl: s.supabaseUrl || ASTHA_CONFIG.supabaseUrl,
+    supabaseAnonKey: s.supabaseAnonKey || ASTHA_CONFIG.supabaseAnonKey
+  };
 }
 
 function saveSettings(obj) {
@@ -402,10 +409,12 @@ function submitOrder(event) {
     createdAt: new Date().toISOString()
   });
   saveOrders(orders);
+  sbUpsertOrder(orders[0]);
 
   if (p.stock > 0) {
     p.stock -= 1;
     saveProducts(products);
+    sbUpsertProduct(p);
   }
 
   // Tampilkan view QRIS di dalam modal
@@ -482,4 +491,175 @@ document.addEventListener("DOMContentLoaded", () => {
   const tBtn = document.getElementById("theme-toggle");
   if (tBtn) tBtn.addEventListener("click", toggleTheme);
   initFlashTimer();
+});
+
+
+/* ====== SUPABASE REST API SYNC (PRODUCTS & ORDERS) ====== */
+function getSupabaseConfig() {
+  const s = getSettings();
+  const url = String(s.supabaseUrl || ASTHA_CONFIG.supabaseUrl || "").trim().replace(/\/+$/, "");
+  const key = String(s.supabaseAnonKey || ASTHA_CONFIG.supabaseAnonKey || "").trim();
+  return { url, key, enabled: Boolean(url && key) };
+}
+
+function supabaseHeaders(key, prefer) {
+  const h = {
+    "apikey": key,
+    "Authorization": "Bearer " + key,
+    "Content-Type": "application/json"
+  };
+  if (prefer) h["Prefer"] = prefer;
+  return h;
+}
+
+async function sbFetchProducts() {
+  const { url, key, enabled } = getSupabaseConfig();
+  if (!enabled) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/products?select=*&order=updated_at.desc`, {
+      headers: supabaseHeaders(key)
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    const mapped = rows.map(r => ({
+      id: r.id,
+      name: r.name,
+      category: r.category || "Umum",
+      cost: Number(r.cost || 0),
+      price: Number(r.price || 0),
+      oldPrice: Number(r.old_price || 0),
+      stock: Number(r.stock || 0),
+      warrantyDays: Number(r.warranty_days || 30),
+      flashSale: Boolean(r.flash_sale),
+      bundle: Boolean(r.bundle),
+      desc: r.description || "",
+      source: "supabase"
+    }));
+    saveProducts(mapped);
+    return mapped;
+  } catch (err) {
+    console.warn("Supabase fetch products fallback:", err);
+    return null;
+  }
+}
+
+async function sbUpsertProduct(p) {
+  const { url, key, enabled } = getSupabaseConfig();
+  if (!enabled) return false;
+  try {
+    const payload = {
+      id: p.id,
+      name: p.name,
+      category: p.category || "Umum",
+      cost: Number(p.cost || 0),
+      price: Number(p.price || 0),
+      old_price: Number(p.oldPrice || 0),
+      stock: Number(p.stock || 0),
+      warranty_days: Number(p.warrantyDays || 30),
+      flash_sale: Boolean(p.flashSale),
+      bundle: Boolean(p.bundle),
+      description: p.desc || "",
+      updated_at: new Date().toISOString()
+    };
+    const res = await fetch(`${url}/rest/v1/products?on_conflict=id`, {
+      method: "POST",
+      headers: supabaseHeaders(key, "resolution=merge-duplicates,return=minimal"),
+      body: JSON.stringify(payload)
+    });
+    return res.ok;
+  } catch (err) {
+    console.warn("Supabase upsert product error:", err);
+    return false;
+  }
+}
+
+async function sbDeleteProduct(id) {
+  const { url, key, enabled } = getSupabaseConfig();
+  if (!enabled) return false;
+  try {
+    const res = await fetch(`${url}/rest/v1/products?id=eq.${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: supabaseHeaders(key)
+    });
+    return res.ok;
+  } catch (err) {
+    console.warn("Supabase delete product error:", err);
+    return false;
+  }
+}
+
+async function sbFetchOrders() {
+  const { url, key, enabled } = getSupabaseConfig();
+  if (!enabled) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/orders?select=*&order=created_at.desc`, {
+      headers: supabaseHeaders(key)
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return null;
+    const mapped = rows.map(r => ({
+      invoice: r.invoice,
+      customer: r.customer,
+      contact: r.contact,
+      productId: r.product_id,
+      productName: r.product_name,
+      cost: Number(r.cost || 0),
+      basePrice: Number(r.base_price || 0),
+      uniqueCode: Number(r.unique_code || 0),
+      price: Number(r.total_price || 0),
+      paymentMethod: r.payment_method || "QRIS",
+      status: r.status || "Menunggu Pembayaran",
+      warrantyDays: Number(r.warranty_days || 30),
+      createdAt: r.created_at || new Date().toISOString()
+    }));
+    saveOrders(mapped);
+    return mapped;
+  } catch (err) {
+    console.warn("Supabase fetch orders fallback:", err);
+    return null;
+  }
+}
+
+async function sbUpsertOrder(o) {
+  const { url, key, enabled } = getSupabaseConfig();
+  if (!enabled) return false;
+  try {
+    const payload = {
+      invoice: o.invoice,
+      customer: o.customer,
+      contact: o.contact,
+      product_id: o.productId || null,
+      product_name: o.productName,
+      cost: Number(o.cost || 0),
+      base_price: Number(o.basePrice || 0),
+      unique_code: Number(o.uniqueCode || 0),
+      total_price: Number(o.price || 0),
+      payment_method: o.paymentMethod || "QRIS",
+      status: o.status || "Menunggu Pembayaran",
+      warranty_days: Number(o.warrantyDays || 30),
+      created_at: o.createdAt || new Date().toISOString()
+    };
+    const res = await fetch(`${url}/rest/v1/orders?on_conflict=invoice`, {
+      method: "POST",
+      headers: supabaseHeaders(key, "resolution=merge-duplicates,return=minimal"),
+      body: JSON.stringify(payload)
+    });
+    return res.ok;
+  } catch (err) {
+    console.warn("Supabase upsert order error:", err);
+    return false;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const cfg = getSupabaseConfig();
+  if (cfg.enabled) {
+    sbFetchProducts().then(res => {
+      if (res && typeof window.renderCatalog === "function") window.renderCatalog();
+      if (res && typeof window.renderHomeFeatured === "function") window.renderHomeFeatured();
+    });
+    sbFetchOrders();
+  }
 });
