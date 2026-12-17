@@ -4,42 +4,149 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Asthapedia — Web Order & Aplikasi Premium</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=20261217">
+  <style>
+    .menu-trigger-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    body.dark .menu-trigger-btn {
+      background: #18253a;
+      color: #f1f5f9;
+      border-color: #475569;
+    }
+    .menu-trigger-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      fill: none;
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 110;
+      display: none;
+    }
+    .drawer-backdrop.open {
+      display: block;
+    }
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(300px, 84vw);
+      background: #ffffff;
+      color: #1e293b;
+      border-right: 1px solid #cbd5e1;
+      z-index: 115;
+      transform: translateX(-102%);
+      transition: transform 0.25s ease;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    body.dark .side-drawer {
+      background: #162033;
+      color: #f1f5f9;
+      border-color: #334155;
+    }
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+    .drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .drawer-links a {
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, 0.14);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a href="index.html" class="brand">
-      <span class="brand-mark">A</span>
+    <a href="index.html" class="brand" onclick="event.preventDefault(); openNavDrawer();">
+      <button id="hamburger-menu-btn" type="button" class="menu-trigger-btn" aria-label="Buka Menu Pilihan">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
       <span>Asthapedia</span>
     </a>
     <nav class="desktop-nav">
       <a href="index.html" class="active">Beranda</a>
       <a href="katalog.html">Katalog</a>
       <a href="cek-pesanan.html">Cek Pesanan</a>
-      <a href="member.html">Member & FAQ</a>
+      <a href="member.html">Member &amp; FAQ</a>
     </nav>
     <div class="header-actions">
-      <button id="theme-toggle" class="icon-btn" type="button">Mode Malam</button>
+      <button id="theme-toggle" class="icon-btn" type="button" onclick="if(typeof toggleTheme==='function') toggleTheme(); else document.body.classList.toggle('dark');">Mode Malam</button>
     </div>
   </div>
 </header>
 
+<div id="astha-drawer-backdrop" class="drawer-backdrop" onclick="closeNavDrawer()"></div>
+<aside id="astha-side-drawer" class="side-drawer" aria-label="Menu Navigasi">
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #e2e8f0;">
+      <strong>Menu Asthapedia</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeNavDrawer()">Tutup</button>
+    </div>
+    <nav class="drawer-links">
+      <a href="index.html" class="active"><span>Beranda</span><span>&rarr;</span></a>
+      <a href="katalog.html"><span>Katalog Produk</span><span>&rarr;</span></a>
+      <a href="cek-pesanan.html"><span>Cek Pesanan &amp; Garansi</span><span>&rarr;</span></a>
+      <a href="member.html"><span>Member &amp; FAQ</span><span>&rarr;</span></a>
+    </nav>
+  </div>
+  <div style="font-size:0.82rem;opacity:0.75;padding-top:12px;border-top:1px solid #e2e8f0;">
+    Asthapedia Store &bull; QRIS Dinamis
+  </div>
+</aside>
+
 <main class="container">
   <section class="hero">
-    <span class="hero-badge">Layanan Digital & Aplikasi Premium</span>
-    <h1>Belanja Aplikasi Premium Cepat, Rapi & Bergaransi</h1>
+    <span class="hero-badge">Layanan Digital &amp; Aplikasi Premium</span>
+    <h1>Belanja Aplikasi Premium Cepat, Rapi &amp; Bergaransi</h1>
     <p>Pembayaran praktis hanya melalui <strong>QRIS Dinamis</strong> dengan nominal kode unik otomatis. Cek pesanan dan sisa garansi kapan saja.</p>
     <div class="hero-actions">
       <a href="katalog.html" class="btn btn-white">Lihat Katalog Lengkap</a>
-      <a href="cek-pesanan.html" class="btn btn-glass">Cek Pesanan & Garansi</a>
+      <a href="cek-pesanan.html" class="btn btn-glass">Cek Pesanan &amp; Garansi</a>
     </div>
   </section>
 
   <section class="flash-banner">
     <div>
       <strong>Flash Sale Hari Ini</strong>
-      <div style="font-size:0.86rem;color:var(--text-muted);">Harga spesial & paket bundling berakhir dalam:</div>
+      <div style="font-size:0.86rem;color:var(--text-muted);">Harga spesial &amp; paket bundling berakhir dalam:</div>
     </div>
     <div class="timer-boxes">
       <span class="timer-box" id="cd-h">00</span> :
@@ -49,23 +156,23 @@
   </section>
 
   <div class="section-head">
-    <h2>Produk Unggulan (Interaktif 3D)</h2>
+    <h2>Produk Unggulan</h2>
     <a href="katalog.html" class="btn btn-outline btn-sm">Semua Produk</a>
   </div>
   <div id="home-products" class="grid-3"></div>
 </main>
 
-<div id="order-modal" class="modal-backdrop" onclick="if(event.target===this) closeOrderModal()">
+<div id="order-modal" class="modal-backdrop" onclick="if(event.target===this && typeof closeOrderModal==='function') closeOrderModal()">
   <div class="modal-box">
     <div id="om-form-view">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3>Checkout QRIS</h3>
-        <button class="btn btn-outline btn-sm" type="button" onclick="closeOrderModal()">Tutup</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="if(typeof closeOrderModal==='function') closeOrderModal()">Tutup</button>
       </div>
       <p id="om-product-name" style="font-weight:700;"></p>
       <p id="om-product-price" style="color:var(--primary);font-weight:800;margin-bottom:10px;"></p>
-      <div class="notice-box">Pembayaran hanya melalui <strong>QRIS</strong> (otomatis ditambahkan kode unik 0–25 IDR untuk verifikasi cepat).</div>
-      <form onsubmit="submitOrder(event)">
+      <div class="notice-box">Pembayaran hanya melalui <strong>QRIS</strong> (otomatis ditambahkan kode unik 0&ndash;25 IDR untuk verifikasi cepat).</div>
+      <form onsubmit="if(typeof submitOrder==='function') submitOrder(event);">
         <input type="hidden" id="om-product-id">
         <div class="form-group">
           <label>Nama Pembeli</label>
@@ -82,20 +189,20 @@
     <div id="om-qris-view" style="display:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3>Scan QRIS Pembayaran</h3>
-        <button class="btn btn-outline btn-sm" type="button" onclick="closeOrderModal()">Tutup</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="if(typeof closeOrderModal==='function') closeOrderModal()">Tutup</button>
       </div>
       <div class="qris-box">
         <div style="font-size:0.84rem;color:#64748b;">Invoice: <strong id="qris-inv"></strong></div>
         <div id="qris-prod" style="font-weight:700;margin-top:4px;"></div>
         <img id="qris-img" alt="QRIS Dinamis Asthapedia" style="display:none;">
         <div id="qris-warn" class="notice-box" style="display:none;text-align:left;color:#1e293b;">
-          QRIS statis DANA Bisnis belum diisi. Buka <strong>admin.html → Pengaturan QRIS & DB</strong> lalu tempel string QRIS statis kamu agar kode QR otomatis muncul.
+          QRIS statis DANA Bisnis belum diisi. Buka <strong>admin.html &rarr; Pengaturan QRIS &amp; DB</strong> lalu tempel string QRIS statis kamu agar kode QR otomatis muncul.
         </div>
         <div style="font-size:0.82rem;color:#64748b;margin-top:6px;">Kode unik: <strong id="qris-unique"></strong></div>
         <div class="qris-amount" id="qris-total">Rp0</div>
         <div style="font-size:0.78rem;color:#64748b;">Transfer tepat sesuai nominal agar verifikasi otomatis lebih cepat.</div>
       </div>
-      <a id="qris-wa-btn" href="#" target="_blank" class="btn btn-primary" style="width:100%;">Konfirmasi via WhatsApp</a>
+      <a id="qris-wa-btn" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;">Konfirmasi via WhatsApp</a>
     </div>
   </div>
 </div>
@@ -119,17 +226,47 @@
   </a>
 </nav>
 
-<script src="assets/app.js"></script>
+<script>
+  window.openNavDrawer = window.openNavDrawer || function() {
+    var b = document.getElementById("astha-drawer-backdrop");
+    var d = document.getElementById("astha-side-drawer");
+    if (b) b.classList.add("open");
+    if (d) d.classList.add("open");
+  };
+  window.closeNavDrawer = window.closeNavDrawer || function() {
+    var b = document.getElementById("astha-drawer-backdrop");
+    var d = document.getElementById("astha-side-drawer");
+    if (b) b.classList.remove("open");
+    if (d) d.classList.remove("open");
+  };
+  window.initScrollReveal = window.initScrollReveal || function() {
+    var els = document.querySelectorAll("main .hero, main .flash-banner, main .section-head, main .card, main .product-3d-wrap");
+    els.forEach(function(el, i) {
+      el.classList.add("reveal-on-scroll");
+      el.style.transitionDelay = Math.min(i * 45, 240) + "ms";
+      el.classList.add("is-visible");
+    });
+  };
+</script>
+<script src="assets/app.js?v=20261217"></script>
 <script>
   function renderHomeFeatured() {
-    const container = document.getElementById("home-products");
-    const list = getProducts().filter(p => p.flashSale || p.bundle).slice(0, 6);
-    container.innerHTML = (list.length ? list : getProducts().slice(0, 6)).map(renderProductCardHTML).join("");
-    attach3DTilt();
+    var container = document.getElementById("home-products");
+    if (!container) return;
+    var items = (typeof getProducts === "function") ? getProducts() : [];
+    var list = items.filter(function(p) { return p.flashSale || p.bundle; }).slice(0, 6);
+    var chosen = list.length ? list : items.slice(0, 6);
+    if (typeof renderProductCardHTML === "function" && chosen.length) {
+      container.innerHTML = chosen.map(renderProductCardHTML).join("");
+    }
+    if (typeof attach3DTilt === "function") attach3DTilt();
     if (typeof initScrollReveal === "function") initScrollReveal();
   }
   window.renderHomeFeatured = renderHomeFeatured;
-  document.addEventListener("DOMContentLoaded", renderHomeFeatured);
+  document.addEventListener("DOMContentLoaded", function() {
+    renderHomeFeatured();
+    if (typeof initScrollReveal === "function") initScrollReveal();
+  });
 </script>
 </body>
 </html>
