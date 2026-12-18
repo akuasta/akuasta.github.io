@@ -9,7 +9,11 @@
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/>',
     doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>',
-    phone: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5z"/>'
+    phone: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5z"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20.5l1.3-4.6A8 8 0 1 1 21 12z"/>',
+    send: '<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    chevron: '<path d="M9 6l6 6-6 6"/>'
   };
   const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
 
@@ -21,17 +25,17 @@
   ];
 
   const MENU = [
-    { href: "index.html", label: "Beranda" },
-    { href: "katalog.html", label: "Katalog Produk" },
-    { href: "cek-pesanan.html", label: "Cek Pesanan & Garansi" },
-    { href: "cara-beli.html", label: "Cara Beli" },
-    { href: "sk.html", label: "Syarat & Ketentuan" }
+    { href: "index.html", label: "Beranda", icon: "home" },
+    { href: "katalog.html", label: "Katalog", icon: "grid" },
+    { href: "cek-pesanan.html", label: "Cek Pesanan & Garansi", icon: "search" },
+    { href: "cara-beli.html", label: "Cara Beli", icon: "help" },
+    { href: "sk.html", label: "Syarat & Ketentuan", icon: "doc" }
   ];
 
   const CONTACT = [
-    { href: `https://wa.me/${LINKS.whatsapp}`, label: "WhatsApp Admin" },
-    { href: LINKS.discord, label: "Server Discord" },
-    { href: LINKS.telegram, label: "Bot Telegram" }
+    { href: `https://wa.me/${LINKS.whatsapp}`, label: "WhatsApp Admin", icon: "phone" },
+    { href: LINKS.discord, label: "Server Discord", icon: "chat" },
+    { href: LINKS.telegram, label: "Bot Telegram", icon: "send" }
   ];
 
   const header = `
@@ -55,11 +59,11 @@
         <button type="button" class="btn btn-outline btn-sm" id="drawer-close">Tutup</button>
       </div>
       <nav class="drawer-links">
-        ${MENU.map(m => `<a href="${m.href}" class="${m.href === page + ".html" ? "active" : ""}"><span>${m.label}</span><span>&rarr;</span></a>`).join("")}
+        ${MENU.map(m => `<a href="${m.href}" class="${m.href === page + ".html" ? "active" : ""}"><span class="di">${svg(m.icon)}</span><span class="dl">${m.label}</span><span class="dc">${svg("chevron")}</span></a>`).join("")}
       </nav>
       <div class="drawer-section">Kontak Admin</div>
       <nav class="drawer-links">
-        ${CONTACT.map(c => `<a href="${c.href}" target="_blank" rel="noopener"><span>${c.label}</span><span>&rarr;</span></a>`).join("")}
+        ${CONTACT.map(c => `<a href="${c.href}" target="_blank" rel="noopener"><span class="di">${svg(c.icon)}</span><span class="dl">${c.label}</span><span class="dc">${svg("chevron")}</span></a>`).join("")}
       </nav>
       <p class="drawer-foot">Pembayaran QRIS &bull; Garansi sesuai produk</p>
     </aside>`;
