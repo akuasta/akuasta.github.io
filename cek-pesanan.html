@@ -48,16 +48,28 @@
       const warranty = o.r_status === "Selesai"
         ? `${o.r_days_left} hari`
         : (o.r_status === "Dibatalkan" ? "-" : "Berlaku setelah pembayaran dikonfirmasi");
+      const delivered = o.r_delivered
+        ? `<p style="margin-top:12px;"><strong>Detail Akun:</strong></p>
+           <pre style="white-space:pre-wrap;word-break:break-all;background:var(--card-2, #f1f5f9);padding:12px;border-radius:10px;font-size:0.9rem;">${esc(o.r_delivered)}</pre>`
+        : "";
+      const statusText = {
+        "Menunggu Pembayaran": "Menunggu Pembayaran",
+        "Diproses": "Sedang diproses",
+        "Selesai": "Selesai",
+        "Dibatalkan": "Dibatalkan",
+        "Perlu Refund": "Perlu Refund (hubungi admin)"
+      }[o.r_status] || o.r_status;
       box.innerHTML = `
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <strong>${esc(o.r_invoice)}</strong>
-            <span class="badge ${o.r_status === "Selesai" ? "badge-ok" : "badge-wait"}">${esc(o.r_status)}</span>
+            <span class="badge ${o.r_status === "Selesai" ? "badge-ok" : "badge-wait"}">${esc(statusText)}</span>
           </div>
           <p style="margin-top:8px;"><strong>Produk:</strong> ${esc(o.r_product)}</p>
           <p><strong>Total QRIS:</strong> ${formatRp(o.r_total)}</p>
           <p><strong>Tanggal:</strong> ${formatDate(o.r_created)}</p>
           <p><strong>Sisa Garansi:</strong> ${esc(warranty)}</p>
+          ${delivered}
         </div>`;
     } catch (err) {
       box.innerHTML = `<div class="card" style="color:var(--text-muted);">${esc(err.message)}</div>`;
@@ -73,9 +85,9 @@
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <span>Cek Order</span>
   </a>
-  <a href="https://wa.me/6281234567890" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
-    <span>WhatsApp</span>
+  <a href="index.html#katalog" data-nav="katalog">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Katalog</span>
   </a>
 </nav>
 </body>
