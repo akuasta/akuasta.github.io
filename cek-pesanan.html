@@ -3,133 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek Pesanan & Garansi — Asthapedia</title>
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <title>Cek Pesanan — Asthapedia</title>
+  <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <div class="brand">
-      <button id="hamburger-menu-btn" type="button" class="menu-trigger-btn" aria-label="Buka Menu Pilihan" onclick="window.toggleNavDrawer(event)">
-        <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
-      </button>
-      <a href="index.html" class="brand-label">Asthapedia</a>
-    </div>
-    <nav class="desktop-nav">
-      <a href="index.html" >Beranda</a>
-      <a href="katalog.html" >Katalog</a>
-      <a href="cek-pesanan.html" class="active">Cek Pesanan</a>
-      <a href="member.html" >Member & FAQ</a>
-    </nav>
+    <div class="brand"><a href="index.html" class="brand-label">Asthapedia</a></div>
     <div class="header-actions">
+      <a href="index.html" class="btn btn-outline btn-sm">Katalog</a>
       <button id="theme-toggle" class="icon-btn" type="button">Mode Malam</button>
     </div>
   </div>
 </header>
-<div id="astha-drawer-backdrop" class="drawer-backdrop" onclick="window.closeNavDrawer(event)"></div>
-<aside id="astha-side-drawer" class="side-drawer" aria-label="Menu Navigasi">
-  <div>
-    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border,#e2e8f0);">
-      <strong>Menu Asthapedia</strong>
-      <button type="button" class="btn btn-outline btn-sm" onclick="window.closeNavDrawer(event)">Tutup</button>
-    </div>
-    <nav class="drawer-links" style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
-      <a href="index.html"><span>Beranda</span><span>&rarr;</span></a>
-      <a href="katalog.html"><span>Katalog Produk</span><span>&rarr;</span></a>
-      <a href="cek-pesanan.html"><span>Cek Pesanan &amp; Garansi</span><span>&rarr;</span></a>
-      <a href="member.html"><span>Member &amp; FAQ</span><span>&rarr;</span></a>
-    </nav>
-  </div>
-  <div style="font-size:0.82rem;opacity:0.75;padding-top:12px;border-top:1px solid var(--border,#e2e8f0);">
-    Asthapedia Store &bull; QRIS Dinamis
-  </div>
-</aside>
 
-<main class="container">
-  <h1>Cek Pesanan & Sisa Garansi</h1>
-  <p style="color:var(--text-muted);margin-bottom:16px;">Masukkan nomor invoice (contoh: <code>AST-261217-001</code>) atau nomor WhatsApp pemesan.</p>
-
-  <div class="card" style="max-width:640px;">
-    <form onsubmit="searchOrder(event)" style="display:flex;gap:8px;flex-wrap:wrap;">
-      <input type="text" id="cek-query" class="form-control" style="flex:1;min-width:200px;" placeholder="Masukkan nomor invoice atau WhatsApp..." required>
-      <button type="submit" class="btn btn-primary">Cek Sekarang</button>
-    </form>
-  </div>
-
-  <div id="cek-result" style="margin-top:18px;"></div>
+<main class="container" style="max-width:640px;">
+  <h1 style="margin:18px 0 6px;">Cek Pesanan &amp; Garansi</h1>
+  <p style="color:var(--text-muted);margin-bottom:16px;">Masukkan nomor invoice dan nomor WhatsApp/username yang dipakai saat pemesanan.</p>
+  <form id="cek-form" class="card">
+    <div class="form-group"><label>Nomor Invoice</label>
+      <input id="cek-invoice" class="form-control" placeholder="AST-261218-0001" required maxlength="30"></div>
+    <div class="form-group"><label>WhatsApp / Username Telegram</label>
+      <input id="cek-contact" class="form-control" required maxlength="40"></div>
+    <button type="submit" class="btn btn-primary" style="width:100%;">Cek Pesanan</button>
+  </form>
+  <div id="cek-result" style="margin-top:16px;"></div>
 </main>
 
-<nav class="bottom-nav" aria-label="Navigasi Bawah">
-  <a href="index.html" >
-    <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
-    <span>Beranda</span>
-  </a>
-  <a href="katalog.html" >
-    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-    <span>Katalog</span>
-  </a>
-  <a href="cek-pesanan.html" class="active">
-    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <span>Cek Order</span>
-  </a>
-  <a href="member.html" >
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-    <span>Member</span>
-  </a>
-</nav>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js"></script>
 <script>
-  function searchOrder(e) {
+  document.getElementById("cek-form").addEventListener("submit", async e => {
     e.preventDefault();
-    const q = document.getElementById("cek-query").value.trim().toLowerCase();
-    const matches = getOrders().filter(o =>
-      o.invoice.toLowerCase() === q || (o.contact || "").toLowerCase().includes(q)
-    );
     const box = document.getElementById("cek-result");
-    if (!matches.length) {
-      box.innerHTML = `<div class="card" style="color:var(--text-muted);">Pesanan dengan kata kunci tersebut belum ditemukan.</div>`;
-      return;
+    try {
+      const rows = await api.rpc("lookup_order", {
+        p_invoice: document.getElementById("cek-invoice").value,
+        p_contact: document.getElementById("cek-contact").value
+      });
+      if (!rows.length) {
+        box.innerHTML = `<div class="card" style="color:var(--text-muted);">Pesanan tidak ditemukan. Pastikan invoice dan kontak sesuai.</div>`;
+        return;
+      }
+      const o = rows[0];
+      const warranty = o.r_status === "Selesai"
+        ? `${o.r_days_left} hari`
+        : (o.r_status === "Dibatalkan" ? "-" : "Berlaku setelah pembayaran dikonfirmasi");
+      box.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong>${esc(o.r_invoice)}</strong>
+            <span class="badge ${o.r_status === "Selesai" ? "badge-ok" : "badge-wait"}">${esc(o.r_status)}</span>
+          </div>
+          <p style="margin-top:8px;"><strong>Produk:</strong> ${esc(o.r_product)}</p>
+          <p><strong>Total QRIS:</strong> ${formatRp(o.r_total)}</p>
+          <p><strong>Tanggal:</strong> ${formatDate(o.r_created)}</p>
+          <p><strong>Sisa Garansi:</strong> ${esc(warranty)}</p>
+        </div>`;
+    } catch (err) {
+      box.innerHTML = `<div class="card" style="color:var(--text-muted);">${esc(err.message)}</div>`;
     }
-    box.innerHTML = matches.map(o => `
-      <div class="card" style="margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <strong>${o.invoice}</strong>
-          <span class="badge ${o.status === 'Selesai' ? 'badge-ok' : 'badge-wait'}">${o.status}</span>
-        </div>
-        <p style="margin-top:8px;"><strong>Produk:</strong> ${o.productName}</p>
-        <p><strong>Pembeli:</strong> ${o.customer} (${maskPhone(o.contact)})</p>
-        <p><strong>Total QRIS:</strong> ${formatRp(o.price)}</p>
-        <p><strong>Sisa Garansi:</strong> ${remainingWarrantyDays(o)} hari</p>
-      </div>
-    `).join("");
-  }
-</script>
-<script>
-window.openNavDrawer = function(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  if (e && e.stopPropagation) e.stopPropagation();
-  var b = document.getElementById("astha-drawer-backdrop");
-  var d = document.getElementById("astha-side-drawer");
-  if (b) b.classList.add("open");
-  if (d) d.classList.add("open");
-  document.body.classList.add("drawer-open");
-};
-window.closeNavDrawer = function(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  var b = document.getElementById("astha-drawer-backdrop");
-  var d = document.getElementById("astha-side-drawer");
-  if (b) b.classList.remove("open");
-  if (d) d.classList.remove("open");
-  document.body.classList.remove("drawer-open");
-};
-window.toggleNavDrawer = function(e) {
-  var d = document.getElementById("astha-side-drawer");
-  if (d && d.classList.contains("open")) {
-    window.closeNavDrawer(e);
-  } else {
-    window.openNavDrawer(e);
-  }
-};
+  });
 </script>
 </body>
 </html>
