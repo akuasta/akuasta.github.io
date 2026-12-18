@@ -3,7 +3,7 @@ const ASTHA = {
   storeName: "Asthapedia",
   waNumber: "6281234567890",                     // nomor WA admin, format 62...
   supabaseUrl: "https://dmeskvgqmkffmbejwja.supabase.co",
-  supabaseKey: "GANTI_DENGAN_PUBLISHABLE_KEY"    // Publishable key (BUKAN secret key)
+  supabaseKey: "sb_publishable_hTrjSrwCYxV8ukXY-pz2Pw_kTV1wORN"    // Publishable key (BUKAN secret key)
 };
 
 const TOKEN_KEY = "astha_admin_token";
