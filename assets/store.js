@@ -11,7 +11,7 @@ async function loadSettings() {
 
 async function loadProducts() {
   const rows = await api.select("products", "select=*&active=eq.true&order=created_at.desc");
-  PRODUCTS = rows.map(r => ({ ...mapProduct(r), deliveryMode: r.delivery_mode || "auto" }));
+  PRODUCTS = rows.map(r => ({ ...mapProduct(r), deliveryMode: r.delivery_mode || "auto", icon: r.icon || "" }));
 }
 
 function renderChips() {
@@ -36,6 +36,10 @@ function renderCatalog() {
     const tag = p.bundle ? "Bundling" : (p.flashSale ? "Flash Sale" : p.category);
     const tagClass = p.bundle ? "bundle" : (p.flashSale ? "flash" : "");
     const old = p.oldPrice > p.price ? `<span class="price-old">${formatRp(p.oldPrice)}</span>` : "";
+    const iconHtml = !p.icon ? ""
+      : /^https?:\/\//.test(p.icon)
+        ? `<img src="${esc(p.icon)}" alt="" loading="lazy" style="width:44px;height:44px;object-fit:contain;display:block;margin-bottom:8px;">`
+        : `<div style="font-size:2rem;line-height:1;margin-bottom:8px;">${esc(p.icon)}</div>`;
     const manual = p.deliveryMode === "manual";
     const fromBot = p.id.startsWith("BOT-");
     const stockText = manual ? "Proses manual" : `Stok: ${p.stock}`;
@@ -47,7 +51,10 @@ function renderCatalog() {
     return `
       <div class="product-3d-wrap"><div class="product-card">
         <div>
-          <span class="product-tag ${tagClass}">${esc(tag)}</span>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <span class="product-tag ${tagClass}">${esc(tag)}</span>
+            ${iconHtml}
+          </div>
           <div class="product-title">${esc(p.name)}</div>
           <div class="product-desc">${esc(p.desc)}</div>
         </div>
