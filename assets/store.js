@@ -1,5 +1,6 @@
 /* Halaman katalog & checkout */
 const DISCORD_INVITE = "https://discord.gg/GANTI_KODE_INVITE"; // link undangan server Discord Anda
+const TELEGRAM_BOT = "https://t.me/GANTI_USERNAME_BOT";        // link bot Telegram Anda, contoh https://t.me/nama_bot
 let PRODUCTS = [];
 let SETTINGS = {};
 let activeCategory = "Semua";
@@ -63,7 +64,10 @@ function renderCatalog() {
           <div class="product-price"><span class="price-now">${formatRp(p.price)}</span> ${old}</div>
           <div class="product-meta"><span>${stockText}</span><span>Garansi: ${p.warrantyDays} hari</span></div>
           ${fromBot
-            ? `<a class="btn btn-primary" style="width:100%;margin-top:10px;display:block;text-align:center;text-decoration:none;" href="${esc(DISCORD_INVITE)}" target="_blank" rel="noopener">${btnText}</a>`
+            ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                 <a class="btn btn-primary" style="text-align:center;text-decoration:none;" href="${esc(DISCORD_INVITE)}" target="_blank" rel="noopener">Beli di Discord</a>
+                 <a class="btn btn-outline" style="text-align:center;text-decoration:none;" href="${esc(TELEGRAM_BOT)}" target="_blank" rel="noopener">Beli di Telegram</a>
+               </div>`
             : `<button class="btn btn-primary" style="width:100%;margin-top:10px;" data-buy="${esc(p.id)}" ${btnDisabled ? "disabled" : ""}>${btnText}</button>`}
         </div>
       </div></div>`;
