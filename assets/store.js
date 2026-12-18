@@ -11,7 +11,7 @@ async function loadSettings() {
 
 async function loadProducts() {
   const rows = await api.select("products", "select=*&active=eq.true&order=created_at.desc");
-  PRODUCTS = rows.map(mapProduct);
+  PRODUCTS = rows.map(r => ({ ...mapProduct(r), deliveryMode: r.delivery_mode || "auto" }));
 }
 
 function renderChips() {
@@ -36,6 +36,14 @@ function renderCatalog() {
     const tag = p.bundle ? "Bundling" : (p.flashSale ? "Flash Sale" : p.category);
     const tagClass = p.bundle ? "bundle" : (p.flashSale ? "flash" : "");
     const old = p.oldPrice > p.price ? `<span class="price-old">${formatRp(p.oldPrice)}</span>` : "";
+    const manual = p.deliveryMode === "manual";
+    const fromBot = p.id.startsWith("BOT-");
+    const stockText = manual ? "Proses manual" : `Stok: ${p.stock}`;
+    let btnText, btnDisabled;
+    if (manual) { btnText = "Pesan (Proses Manual)"; btnDisabled = false; }
+    else if (fromBot) { btnText = "Beli di Discord"; btnDisabled = true; }
+    else if (p.stock > 0) { btnText = "Beli via QRIS"; btnDisabled = false; }
+    else { btnText = "Stok Habis"; btnDisabled = true; }
     return `
       <div class="product-3d-wrap"><div class="product-card">
         <div>
@@ -45,9 +53,9 @@ function renderCatalog() {
         </div>
         <div>
           <div class="product-price"><span class="price-now">${formatRp(p.price)}</span> ${old}</div>
-          <div class="product-meta"><span>Stok: ${p.stock}</span><span>Garansi: ${p.warrantyDays} hari</span></div>
-          <button class="btn btn-primary" style="width:100%;margin-top:10px;" data-buy="${esc(p.id)}" ${p.stock <= 0 ? "disabled" : ""}>
-            ${p.stock > 0 ? "Beli via QRIS" : "Stok Habis"}
+          <div class="product-meta"><span>${stockText}</span><span>Garansi: ${p.warrantyDays} hari</span></div>
+          <button class="btn btn-primary" style="width:100%;margin-top:10px;" data-buy="${esc(p.id)}" ${btnDisabled ? "disabled" : ""}>
+            ${btnText}
           </button>
         </div>
       </div></div>`;
