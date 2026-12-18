@@ -1,7 +1,7 @@
 /* Asthapedia — konfigurasi dan helper bersama (dipakai semua halaman) */
 const ASTHA = {
   storeName: "Asthapedia",
-  waNumber: "6281234567890",                     // nomor WA admin, format 62...
+  waNumber: "6285155114843",                     // nomor WA admin, format 62...
   supabaseUrl: "https://dmesvkvgqmkffmbejwja.supabase.co",
   supabaseKey: "sb_publishable_hTrjSrwCYxV8ukXY-pz2Pw_kTV1wORN"    // Publishable key (BUKAN secret key)
 };
