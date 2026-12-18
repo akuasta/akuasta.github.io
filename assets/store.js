@@ -1,4 +1,5 @@
 /* Halaman katalog & checkout */
+const DISCORD_INVITE = "https://discord.gg/GANTI_KODE_INVITE"; // link undangan server Discord Anda
 let PRODUCTS = [];
 let SETTINGS = {};
 let activeCategory = "Semua";
@@ -41,11 +42,11 @@ function renderCatalog() {
         ? `<img src="${esc(p.icon)}" alt="" loading="lazy" style="width:44px;height:44px;object-fit:contain;display:block;margin-bottom:8px;">`
         : `<div style="font-size:2rem;line-height:1;margin-bottom:8px;">${esc(p.icon)}</div>`;
     const manual = p.deliveryMode === "manual";
-    const fromBot = p.id.startsWith("BOT-");
     const stockText = manual ? "Proses manual" : `Stok: ${p.stock}`;
     let btnText, btnDisabled;
+    const fromBot = p.id.startsWith("BOT-");
     if (manual) { btnText = "Pesan (Proses Manual)"; btnDisabled = false; }
-    else if (fromBot) { btnText = "Beli di Discord"; btnDisabled = true; }
+    else if (fromBot) { btnText = "Beli di Discord"; btnDisabled = false; }
     else if (p.stock > 0) { btnText = "Beli via QRIS"; btnDisabled = false; }
     else { btnText = "Stok Habis"; btnDisabled = true; }
     return `
@@ -61,9 +62,9 @@ function renderCatalog() {
         <div>
           <div class="product-price"><span class="price-now">${formatRp(p.price)}</span> ${old}</div>
           <div class="product-meta"><span>${stockText}</span><span>Garansi: ${p.warrantyDays} hari</span></div>
-          <button class="btn btn-primary" style="width:100%;margin-top:10px;" data-buy="${esc(p.id)}" ${btnDisabled ? "disabled" : ""}>
-            ${btnText}
-          </button>
+          ${fromBot
+            ? `<a class="btn btn-primary" style="width:100%;margin-top:10px;display:block;text-align:center;text-decoration:none;" href="${esc(DISCORD_INVITE)}" target="_blank" rel="noopener">${btnText}</a>`
+            : `<button class="btn btn-primary" style="width:100%;margin-top:10px;" data-buy="${esc(p.id)}" ${btnDisabled ? "disabled" : ""}>${btnText}</button>`}
         </div>
       </div></div>`;
   }).join("");
