@@ -1,6 +1,6 @@
 /* Halaman katalog & checkout */
-const DISCORD_INVITE = "https://discord.gg/GANTI_KODE_INVITE"; // link undangan server Discord Anda
-const TELEGRAM_BOT = "https://t.me/GANTI_USERNAME_BOT";        // link bot Telegram Anda, contoh https://t.me/nama_bot
+const DISCORD_INVITE = "https://discord.gg/mw7rJ5QQGf"; // link undangan server Discord Anda
+const TELEGRAM_BOT = "https://t.me/AsthapediaBot";        // link bot Telegram Anda, contoh https://t.me/nama_bot
 let PRODUCTS = [];
 let SETTINGS = {};
 let activeCategory = "Semua";
